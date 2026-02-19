@@ -5,6 +5,7 @@ import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/functions/date_time_format.dart';
 import 'package:nethive_neo/theme/theme.dart';
+import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class UsuariosPage extends StatefulWidget {
   const UsuariosPage({super.key});
@@ -395,6 +396,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width <= 768;
 
     // Conteos por rol
     final counts = <String, int>{};
@@ -454,33 +456,60 @@ class _UsuariosPageState extends State<UsuariosPage> {
           ),
           const SizedBox(height: 12),
 
-          // ── Grid ──────────────────────────────────────────────────────────────
+          // ── Grid / Cards ─────────────────────────────────────────────────────────
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: Container(
-                decoration: AppTheme.tableDecoration(t),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: PlutoGrid(
-                    columns: _columns(t),
-                    rows: _rows,
-                    onLoaded: (e) {
-                      _sm = e.stateManager;
-                      _sm!.setShowColumnFilter(false);
-                    },
-                    configuration: _gridConfig(t),
-                    createFooter: (sm) {
-                      sm.setPageSize(20, notify: false);
-                      return PlutoPagination(sm);
-                    },
+            child: isMobile
+                ? _buildMobileList(t)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    child: Container(
+                      decoration: AppTheme.tableDecoration(t),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: PlutoGrid(
+                          columns: _columns(t),
+                          rows: _rows,
+                          onLoaded: (e) {
+                            _sm = e.stateManager;
+                            _sm!.setShowColumnFilter(false);
+                          },
+                          configuration: _gridConfig(t),
+                          createFooter: (sm) {
+                            sm.setPageSize(20, notify: false);
+                            return PlutoPagination(sm);
+                          },
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
           ),
         ],
       ),
+    );
+  }
+
+  // ─── Mobile list ──────────────────────────────────────────────────────────
+  Widget _buildMobileList(AppThemeData t) {
+    if (_usuarios.isEmpty) {
+      return Center(child: Text('Sin usuarios', style: AppTheme.label(t)));
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      itemCount: _usuarios.length,
+      itemBuilder: (_, i) {
+        final u = _usuarios[i];
+        return MobileInfoCard(
+          t: t,
+          title: u.nombre,
+          subtitle: u.email,
+          badge: _rolBadge(u.rol, t),
+          badge2: _estatusBadge(u.estatus, t),
+          fields: [
+            ('Rol', u.rol),
+            ('Último Acceso', dateTimeFormat(u.ultimoAcceso)),
+          ],
+        );
+      },
     );
   }
 

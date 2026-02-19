@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:pluto_grid/pluto_grid.dart';
+import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/providers/providers.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class OrdenesVentaPage extends StatefulWidget {
   const OrdenesVentaPage({super.key});
@@ -27,6 +29,7 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width <= 768;
     return Consumer<OrdenVentaProvider>(
       builder: (context, prov, _) {
         return ColoredBox(
@@ -82,30 +85,32 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
                 child: _filtros(context, t, prov),
               ),
               const SizedBox(height: 12),
-              // ── Grid ────────────────────────────────────────────────────────
+              // ── Grid / Cards ─────────────────────────────────────────────
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: Container(
-                    decoration: AppTheme.tableDecoration(t),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: PlutoGrid(
-                        columns: _columns(t),
-                        rows: prov.rows,
-                        onLoaded: (e) {
-                          _sm = e.stateManager;
-                          _sm!.setShowColumnFilter(false);
-                        },
-                        configuration: _gridConfig(t),
-                        createFooter: (sm) {
-                          sm.setPageSize(20, notify: false);
-                          return PlutoPagination(sm);
-                        },
+                child: isMobile
+                    ? _buildMobileList(t, prov)
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                        child: Container(
+                          decoration: AppTheme.tableDecoration(t),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: PlutoGrid(
+                              columns: _columns(t),
+                              rows: prov.rows,
+                              onLoaded: (e) {
+                                _sm = e.stateManager;
+                                _sm!.setShowColumnFilter(false);
+                              },
+                              configuration: _gridConfig(t),
+                              createFooter: (sm) {
+                                sm.setPageSize(20, notify: false);
+                                return PlutoPagination(sm);
+                              },
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ),
               ),
             ],
           ),
@@ -113,6 +118,44 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
       },
     );
   }
+
+  // ─── Mobile list ──────────────────────────────────────────────────────────
+  Widget _buildMobileList(AppThemeData t, OrdenVentaProvider prov) {
+    final lista = prov.filtroEstatus == 'todos'
+        ? MockData.ordenesVenta
+        : MockData.ordenesVenta
+            .where((o) => o.estatus == prov.filtroEstatus)
+            .toList();
+    if (lista.isEmpty) {
+      return Center(child: Text('Sin órdenes', style: AppTheme.label(t)));
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      itemCount: lista.length,
+      itemBuilder: (_, i) {
+        final o = lista[i];
+        final cliente = MockData.clienteById(o.clienteId);
+        final vendedor = MockData.vendedorById(o.vendedorId);
+        return MobileInfoCard(
+          t: t,
+          title: o.id,
+          subtitle: cliente?.razonSocial ?? o.clienteId,
+          badge: _badge(o.estatus, t),
+          badge2: _badgeEnvio(o.estatusEnvio, t),
+          fields: [
+            ('COT Origen', o.cotizacionId ?? '—'),
+            ('Vendedor', vendedor?.nombre ?? o.vendedorId),
+            ('Fecha', _fmt(o.fecha)),
+            ('F. Entrega', _fmt(o.fechaEntregaCompromiso)),
+            ('Total MXN', moneyFormat(o.total)),
+          ],
+        );
+      },
+    );
+  }
+
+  String _fmt(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   // ─── KPI monetario ────────────────────────────────────────────────────────
   Widget _kpi(

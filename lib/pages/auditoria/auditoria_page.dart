@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/theme/theme.dart';
+import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class AuditoriaPage extends StatefulWidget {
   const AuditoriaPage({super.key});
@@ -220,6 +221,7 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width <= 768;
     final data = _filtrados;
 
     // Conteo de acciones para chips
@@ -339,33 +341,62 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
           ),
           const SizedBox(height: 12),
 
-          // ── Grid ──────────────────────────────────────────────────────────────
+          // ── Grid / Cards ─────────────────────────────────────────────────────────
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: Container(
-                decoration: AppTheme.tableDecoration(t),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: PlutoGrid(
-                    columns: _columns(t),
-                    rows: _rows,
-                    onLoaded: (e) {
-                      _sm = e.stateManager;
-                      _sm!.setShowColumnFilter(false);
-                    },
-                    configuration: _gridConfig(t),
-                    createFooter: (sm) {
-                      sm.setPageSize(25, notify: false);
-                      return PlutoPagination(sm);
-                    },
+            child: isMobile
+                ? _buildMobileList(t)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    child: Container(
+                      decoration: AppTheme.tableDecoration(t),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: PlutoGrid(
+                          columns: _columns(t),
+                          rows: _rows,
+                          onLoaded: (e) {
+                            _sm = e.stateManager;
+                            _sm!.setShowColumnFilter(false);
+                          },
+                          configuration: _gridConfig(t),
+                          createFooter: (sm) {
+                            sm.setPageSize(25, notify: false);
+                            return PlutoPagination(sm);
+                          },
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
           ),
         ],
       ),
+    );
+  }
+
+  // ─── Mobile list ──────────────────────────────────────────────────────────
+  Widget _buildMobileList(AppThemeData t) {
+    final lista = _filtrados;
+    if (lista.isEmpty) {
+      return Center(
+          child: Text('Sin eventos de auditoría', style: AppTheme.label(t)));
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      itemCount: lista.length,
+      itemBuilder: (_, i) {
+        final e = lista[i];
+        return MobileInfoCard(
+          t: t,
+          title: e.descripcion,
+          subtitle: _dtFmt.format(e.timestamp),
+          badge: _accionBadge(e.accion, t),
+          fields: [
+            ('Usuario', e.usuario),
+            ('Módulo', e.modulo),
+            ('Referencia', e.referencia ?? '—'),
+          ],
+        );
+      },
     );
   }
 

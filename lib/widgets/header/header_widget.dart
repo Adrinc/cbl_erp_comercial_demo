@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:nethive_neo/helpers/constants.dart';
 import 'package:nethive_neo/providers/visual_state_provider.dart';
 import 'package:nethive_neo/theme/theme.dart';
 
@@ -68,9 +69,12 @@ class HeaderWidget extends StatelessWidget {
     final now = DateTime.now();
     final dateStr = DateFormat("d 'de' MMMM 'de' yyyy", 'es').format(now);
 
+    // En mobile (drawer activo) ocultamos la fecha para evitar overflow
+    final isMobile = MediaQuery.sizeOf(context).width <= mobileSize;
+
     return Container(
       height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 24),
       decoration: BoxDecoration(
         color: t.surface,
         border: Border(
@@ -84,6 +88,8 @@ class HeaderWidget extends StatelessWidget {
             IconButton(
               icon: Icon(Icons.menu, color: t.textPrimary),
               onPressed: () => scaffoldKey!.currentState?.openDrawer(),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             ),
             const SizedBox(width: 8),
           ],
@@ -96,26 +102,30 @@ class HeaderWidget extends StatelessWidget {
               children: [
                 Text(
                   pageTitle,
-                  style: AppTheme.h2(t).copyWith(fontSize: 16),
+                  style: AppTheme.h2(t).copyWith(fontSize: isMobile ? 14 : 16),
+                  overflow: TextOverflow.ellipsis,
                 ),
                 if (moduleLabel.isNotEmpty)
                   Text(
                     moduleLabel,
                     style: AppTheme.caption(t),
+                    overflow: TextOverflow.ellipsis,
                   ),
               ],
             ),
           ),
 
-          // ── Fecha ────────────────────────────────────────────────────────
-          Text(
-            dateStr,
-            style: AppTheme.caption(t).copyWith(
-              color: t.textSecondary,
-              fontSize: 12,
+          // ── Fecha (solo desktop) ─────────────────────────────────────────
+          if (!isMobile) ...[
+            Text(
+              dateStr,
+              style: AppTheme.caption(t).copyWith(
+                color: t.textSecondary,
+                fontSize: 12,
+              ),
             ),
-          ),
-          const SizedBox(width: 20),
+            const SizedBox(width: 20),
+          ],
 
           // ── Toggle tema ──────────────────────────────────────────────────
           _ThemeToggle(isDark: isDark, onToggle: provider.toggleTheme),

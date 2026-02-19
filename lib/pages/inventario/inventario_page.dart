@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:pluto_grid/pluto_grid.dart';
+import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/providers/providers.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class InventarioPage extends StatefulWidget {
   const InventarioPage({super.key});
@@ -26,87 +28,128 @@ class _InventarioPageState extends State<InventarioPage> {
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
     return Consumer<InventarioProvider>(
-      builder: (context, prov, _) => ColoredBox(
-        color: t.background,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-              child: Text('Inventario', style: AppTheme.h1(t)),
-            ),
-            const SizedBox(height: 16),
-            // ── KPIs ─────────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(children: [
-                _kpi(t, 'Total SKUs', '${prov.totalSKUs}', t.info,
-                        Icons.inventory_2_outlined)
-                    .animate()
-                    .fadeIn(duration: 350.ms)
-                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
-                const SizedBox(width: 12),
-                _kpi(
-                        t,
-                        'Valor Inventario (costo)',
-                        moneyFormat(prov.valorInventario),
-                        t.indigo,
-                        Icons.account_balance_outlined)
-                    .animate(delay: 80.ms)
-                    .fadeIn(duration: 350.ms)
-                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
-                const SizedBox(width: 12),
-                _kpi(
-                        t,
-                        'Productos Bajo Stock',
-                        '${prov.productosBajoStock}',
-                        prov.productosBajoStock > 0 ? t.error : t.success,
-                        Icons.warning_amber_outlined)
-                    .animate(delay: 160.ms)
-                    .fadeIn(duration: 350.ms)
-                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
-              ]),
-            ),
-            const SizedBox(height: 14),
-            // ── Filtros ───────────────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _filtroCategorias(context, t, prov),
-                  const SizedBox(height: 8),
-                  _filtroEstatus(context, t, prov),
-                ],
+      builder: (context, prov, _) {
+        final isMobile = MediaQuery.sizeOf(context).width <= 768;
+        return ColoredBox(
+          color: t.background,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                child: Text('Inventario', style: AppTheme.h1(t)),
               ),
-            ),
-            const SizedBox(height: 10),
-            // ── Grid ─────────────────────────────────────────────────────────
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                child: Container(
-                  decoration: AppTheme.tableDecoration(t),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: PlutoGrid(
-                      columns: _columns(t),
-                      rows: prov.rows,
-                      onLoaded: (e) =>
-                          e.stateManager.setShowColumnFilter(false),
-                      configuration: _gridConfig(t),
-                      createFooter: (sm) {
-                        sm.setPageSize(20, notify: false);
-                        return PlutoPagination(sm);
-                      },
-                    ),
-                  ),
+              const SizedBox(height: 16),
+              // ── KPIs ─────────────────────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(children: [
+                  _kpi(t, 'Total SKUs', '${prov.totalSKUs}', t.info,
+                          Icons.inventory_2_outlined)
+                      .animate()
+                      .fadeIn(duration: 350.ms)
+                      .slideY(begin: 0.12, end: 0, duration: 300.ms),
+                  const SizedBox(width: 12),
+                  _kpi(
+                          t,
+                          'Valor Inventario (costo)',
+                          moneyFormat(prov.valorInventario),
+                          t.indigo,
+                          Icons.account_balance_outlined)
+                      .animate(delay: 80.ms)
+                      .fadeIn(duration: 350.ms)
+                      .slideY(begin: 0.12, end: 0, duration: 300.ms),
+                  const SizedBox(width: 12),
+                  _kpi(
+                          t,
+                          'Productos Bajo Stock',
+                          '${prov.productosBajoStock}',
+                          prov.productosBajoStock > 0 ? t.error : t.success,
+                          Icons.warning_amber_outlined)
+                      .animate(delay: 160.ms)
+                      .fadeIn(duration: 350.ms)
+                      .slideY(begin: 0.12, end: 0, duration: 300.ms),
+                ]),
+              ),
+              const SizedBox(height: 14),
+              // ── Filtros ───────────────────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _filtroCategorias(context, t, prov),
+                    const SizedBox(height: 8),
+                    _filtroEstatus(context, t, prov),
+                  ],
                 ),
               ),
-            ),
+              const SizedBox(height: 10),
+              // ── Grid ─────────────────────────────────────────────────────────
+              Expanded(
+                child: isMobile
+                    ? _buildMobileList(t, prov)
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                        child: Container(
+                          decoration: AppTheme.tableDecoration(t),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: PlutoGrid(
+                              columns: _columns(t),
+                              rows: prov.rows,
+                              onLoaded: (e) =>
+                                  e.stateManager.setShowColumnFilter(false),
+                              configuration: _gridConfig(t),
+                              createFooter: (sm) {
+                                sm.setPageSize(20, notify: false);
+                                return PlutoPagination(sm);
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // ─── Mobile list ──────────────────────────────────────────────────────────
+  Widget _buildMobileList(AppThemeData t, InventarioProvider prov) {
+    final lista = MockData.productos.where((p) {
+      final catOk = prov.filtroCategoria == 'todos' ||
+          p.categoria == prov.filtroCategoria;
+      final estOk =
+          prov.filtroEstatus == 'todos' || p.estatus == prov.filtroEstatus;
+      return catOk && estOk;
+    }).toList();
+    if (lista.isEmpty) {
+      return Center(child: Text('Sin productos', style: AppTheme.label(t)));
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      itemCount: lista.length,
+      itemBuilder: (_, i) {
+        final p = lista[i];
+        final margen = p.precioLista > 0
+            ? ((p.precioLista - p.costo) / p.precioLista * 100)
+            : 0.0;
+        return MobileInfoCard(
+          t: t,
+          title: '${p.clave} – ${p.descripcion}',
+          subtitle: '${p.categoria}  •  ${p.unidad}',
+          badge: _badge(p.estatus, t),
+          fields: [
+            ('Stock disp.', '${p.stockDisponible}'),
+            ('Precio lista', moneyFormat(p.precioLista)),
+            ('Costo', moneyFormat(p.costo)),
+            ('Margen', '${margen.toStringAsFixed(1)} %'),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 

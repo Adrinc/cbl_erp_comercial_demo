@@ -59,6 +59,7 @@ class _VendedoresPageState extends State<VendedoresPage> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width <= 768;
     final vendedores = _filtrados;
 
     return ColoredBox(
@@ -131,29 +132,31 @@ class _VendedoresPageState extends State<VendedoresPage> {
               },
             ),
             const SizedBox(height: 24),
-            // ── Tabla detallada ──────────────────────────────────────────────
-            Text('Detalle de Desempeño', style: AppTheme.h2(t)),
-            const SizedBox(height: 12),
-            Container(
-              height: 420,
-              decoration: AppTheme.tableDecoration(t),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: PlutoGrid(
-                  columns: _columns(t),
-                  rows: _buildRows(t),
-                  onLoaded: (e) {
-                    _sm = e.stateManager;
-                    _sm!.setShowColumnFilter(false);
-                  },
-                  configuration: _gridConfig(t),
-                  createFooter: (sm) {
-                    sm.setPageSize(10, notify: false);
-                    return PlutoPagination(sm);
-                  },
+            // ── Tabla detallada (solo desktop) ────────────────────────────────
+            if (!isMobile) ...[
+              Text('Detalle de Desempeño', style: AppTheme.h2(t)),
+              const SizedBox(height: 12),
+              Container(
+                height: 420,
+                decoration: AppTheme.tableDecoration(t),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: PlutoGrid(
+                    columns: _columns(t),
+                    rows: _buildRows(t),
+                    onLoaded: (e) {
+                      _sm = e.stateManager;
+                      _sm!.setShowColumnFilter(false);
+                    },
+                    configuration: _gridConfig(t),
+                    createFooter: (sm) {
+                      sm.setPageSize(10, notify: false);
+                      return PlutoPagination(sm);
+                    },
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),

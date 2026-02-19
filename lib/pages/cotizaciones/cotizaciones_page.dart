@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:pluto_grid/pluto_grid.dart';
+import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/providers/providers.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class CotizacionesPage extends StatefulWidget {
   const CotizacionesPage({super.key});
@@ -27,6 +29,7 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width <= 768;
     return Consumer<CotizacionProvider>(
       builder: (context, prov, _) {
         return ColoredBox(
@@ -88,30 +91,32 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
                 child: _filtros(context, t, prov),
               ),
               const SizedBox(height: 12),
-              // ── Grid ────────────────────────────────────────────────────────
+              // ── Grid / Cards ─────────────────────────────────────────────
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: Container(
-                    decoration: AppTheme.tableDecoration(t),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: PlutoGrid(
-                        columns: _columns(t),
-                        rows: prov.rows,
-                        onLoaded: (e) {
-                          _sm = e.stateManager;
-                          _sm!.setShowColumnFilter(false);
-                        },
-                        configuration: _gridConfig(t),
-                        createFooter: (sm) {
-                          sm.setPageSize(20, notify: false);
-                          return PlutoPagination(sm);
-                        },
+                child: isMobile
+                    ? _buildMobileList(t, prov)
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                        child: Container(
+                          decoration: AppTheme.tableDecoration(t),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: PlutoGrid(
+                              columns: _columns(t),
+                              rows: prov.rows,
+                              onLoaded: (e) {
+                                _sm = e.stateManager;
+                                _sm!.setShowColumnFilter(false);
+                              },
+                              configuration: _gridConfig(t),
+                              createFooter: (sm) {
+                                sm.setPageSize(20, notify: false);
+                                return PlutoPagination(sm);
+                              },
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ),
               ),
             ],
           ),
@@ -119,6 +124,43 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
       },
     );
   }
+
+  // ─── Mobile list ──────────────────────────────────────────────────────────
+  Widget _buildMobileList(AppThemeData t, CotizacionProvider prov) {
+    final lista = prov.filtroEstatus == 'todos'
+        ? MockData.cotizaciones
+        : MockData.cotizaciones
+            .where((c) => c.estatus == prov.filtroEstatus)
+            .toList();
+    if (lista.isEmpty) {
+      return Center(child: Text('Sin cotizaciones', style: AppTheme.label(t)));
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      itemCount: lista.length,
+      itemBuilder: (_, i) {
+        final c = lista[i];
+        final cliente = MockData.clienteById(c.clienteId);
+        final vendedor = MockData.vendedorById(c.vendedorId);
+        return MobileInfoCard(
+          t: t,
+          title: c.id,
+          subtitle: cliente?.razonSocial ?? c.clienteId,
+          badge: _badge(c.estatus, t),
+          fields: [
+            ('Vendedor', vendedor?.nombre ?? c.vendedorId),
+            ('Fecha', _fmt(c.fecha)),
+            ('Vigencia', _fmt(c.fechaVigencia)),
+            ('Total MXN', moneyFormat(c.total)),
+            if (c.condicionesPago != null) ('Condiciones', c.condicionesPago!),
+          ],
+        );
+      },
+    );
+  }
+
+  String _fmt(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   // ─── KPI monetario ────────────────────────────────────────────────────────
   Widget _kpi(

@@ -6,6 +6,7 @@ import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class ClientesPage extends StatefulWidget {
   const ClientesPage({super.key});
@@ -55,6 +56,7 @@ class _ClientesPageState extends State<ClientesPage> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width <= 768;
     return ColoredBox(
       color: t.background,
       child: Column(
@@ -161,33 +163,65 @@ class _ClientesPageState extends State<ClientesPage> {
             ),
           ),
           const SizedBox(height: 12),
-          // ── Grid ──────────────────────────────────────────────────────────
+          // ── Grid / Cards ─────────────────────────────────────────────────
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: Container(
-                decoration: AppTheme.tableDecoration(t),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: PlutoGrid(
-                    columns: _columns(t),
-                    rows: _rows,
-                    onLoaded: (e) {
-                      _sm = e.stateManager;
-                      _sm!.setShowColumnFilter(false);
-                    },
-                    configuration: _gridConfig(t),
-                    createFooter: (sm) {
-                      sm.setPageSize(20, notify: false);
-                      return PlutoPagination(sm);
-                    },
+            child: isMobile
+                ? _buildMobileList(t)
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    child: Container(
+                      decoration: AppTheme.tableDecoration(t),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: PlutoGrid(
+                          columns: _columns(t),
+                          rows: _rows,
+                          onLoaded: (e) {
+                            _sm = e.stateManager;
+                            _sm!.setShowColumnFilter(false);
+                          },
+                          configuration: _gridConfig(t),
+                          createFooter: (sm) {
+                            sm.setPageSize(20, notify: false);
+                            return PlutoPagination(sm);
+                          },
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
           ),
         ],
       ),
+    );
+  }
+
+  // ─── Mobile list ──────────────────────────────────────────────────────────
+  Widget _buildMobileList(AppThemeData t) {
+    final lista = _filtrados;
+    if (lista.isEmpty) {
+      return Center(child: Text('Sin clientes', style: AppTheme.label(t)));
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      itemCount: lista.length,
+      itemBuilder: (_, i) {
+        final c = lista[i];
+        final vendedor = MockData.vendedorById(c.vendedorId ?? '');
+        return MobileInfoCard(
+          t: t,
+          title: c.razonSocial,
+          subtitle: '${c.ciudad}, ${c.estado}',
+          badge: _segBadge(c.segmento, t),
+          badge2: _estatusBadge(c.estatus, t),
+          fields: [
+            ('RFC', c.rfc),
+            ('Contacto', c.contactoPrincipal),
+            ('Vendedor', vendedor?.nombre ?? '—'),
+            ('Límite Créd.', moneyFormat(c.limiteCredito)),
+            ('Días Créd.', '${c.diasCredito} d'),
+          ],
+        );
+      },
     );
   }
 

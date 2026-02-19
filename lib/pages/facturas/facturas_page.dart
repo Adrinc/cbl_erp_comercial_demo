@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:pluto_grid/pluto_grid.dart';
+import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/providers/providers.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class FacturasPage extends StatefulWidget {
   const FacturasPage({super.key});
@@ -27,6 +29,7 @@ class _FacturasPageState extends State<FacturasPage> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width <= 768;
     return Consumer<FacturaProvider>(
       builder: (context, prov, _) {
         return ColoredBox(
@@ -72,30 +75,32 @@ class _FacturasPageState extends State<FacturasPage> {
                 child: _filtros(context, t, prov),
               ),
               const SizedBox(height: 12),
-              // ── Grid ────────────────────────────────────────────────────────
+              // ── Grid / Cards ─────────────────────────────────────────────────
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: Container(
-                    decoration: AppTheme.tableDecoration(t),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: PlutoGrid(
-                        columns: _columns(t),
-                        rows: prov.rows,
-                        onLoaded: (e) {
-                          _sm = e.stateManager;
-                          _sm!.setShowColumnFilter(false);
-                        },
-                        configuration: _gridConfig(t),
-                        createFooter: (sm) {
-                          sm.setPageSize(20, notify: false);
-                          return PlutoPagination(sm);
-                        },
+                child: isMobile
+                    ? _buildMobileList(t, prov)
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                        child: Container(
+                          decoration: AppTheme.tableDecoration(t),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: PlutoGrid(
+                              columns: _columns(t),
+                              rows: prov.rows,
+                              onLoaded: (e) {
+                                _sm = e.stateManager;
+                                _sm!.setShowColumnFilter(false);
+                              },
+                              configuration: _gridConfig(t),
+                              createFooter: (sm) {
+                                sm.setPageSize(20, notify: false);
+                                return PlutoPagination(sm);
+                              },
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ),
               ),
             ],
           ),
@@ -103,6 +108,43 @@ class _FacturasPageState extends State<FacturasPage> {
       },
     );
   }
+
+  // ─── Mobile list ──────────────────────────────────────────────────────────
+  Widget _buildMobileList(AppThemeData t, FacturaProvider prov) {
+    final lista = prov.filtroEstatus == 'todos'
+        ? MockData.facturas
+        : MockData.facturas
+            .where((f) => f.estatus == prov.filtroEstatus)
+            .toList();
+    if (lista.isEmpty) {
+      return Center(child: Text('Sin facturas', style: AppTheme.label(t)));
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
+      itemCount: lista.length,
+      itemBuilder: (_, i) {
+        final f = lista[i];
+        final cliente = MockData.clienteById(f.clienteId);
+        return MobileInfoCard(
+          t: t,
+          title: f.id,
+          subtitle: cliente?.razonSocial ?? f.clienteId,
+          badge: _badge(f.estatus, t),
+          fields: [
+            ('OV', f.ordenVentaId),
+            ('UUID', f.uuid ?? '—'),
+            ('Fecha', _fmtDate(f.fecha)),
+            ('Vencimiento', _fmtDate(f.fechaVencimiento)),
+            ('Total MXN', moneyFormat(f.total)),
+            ('Saldo MXN', moneyFormat(f.saldoPendiente)),
+          ],
+        );
+      },
+    );
+  }
+
+  String _fmtDate(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   // ─── KPI card ─────────────────────────────────────────────────────────────
   Widget _kpiCard(
