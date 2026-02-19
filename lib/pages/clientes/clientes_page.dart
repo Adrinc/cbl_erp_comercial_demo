@@ -1,26 +1,292 @@
-﻿import 'package:flutter/material.dart';
+﻿// lib/pages/clientes/clientes_page.dart
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:pluto_grid/pluto_grid.dart';
+import 'package:nethive_neo/data/mock_data.dart';
+import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/theme/theme.dart';
+import 'package:nethive_neo/functions/money_format.dart';
 
-class ClientesPage extends StatelessWidget {
+class ClientesPage extends StatefulWidget {
   const ClientesPage({super.key});
+  @override
+  State<ClientesPage> createState() => _ClientesPageState();
+}
+
+class _ClientesPageState extends State<ClientesPage> {
+  PlutoGridStateManager? _sm;
+
+  String _filtroSegmento = 'todos';
+  String _filtroEstatus  = 'todos';
+
+  List<Cliente> get _filtrados {
+    var lista = MockData.clientes;
+    if (_filtroSegmento != 'todos') lista = lista.where((c) => c.segmento == _filtroSegmento).toList();
+    if (_filtroEstatus  != 'todos') lista = lista.where((c) => c.estatus  == _filtroEstatus).toList();
+    return lista;
+  }
+
+  List<PlutoRow> get _rows => _filtrados.map((c) {
+    final vendedor = MockData.vendedorById(c.vendedorId ?? '');
+    return PlutoRow(cells: {
+      'razon':    PlutoCell(value: c.razonSocial),
+      'rfc':      PlutoCell(value: c.rfc),
+      'contacto': PlutoCell(value: c.contactoPrincipal),
+      'ciudad':   PlutoCell(value: '${c.ciudad}, ${c.estado}'),
+      'vendedor': PlutoCell(value: vendedor?.nombre ?? '—'),
+      'segmento': PlutoCell(value: c.segmento),
+      'limite':   PlutoCell(value: c.limiteCredito),
+      'dias':     PlutoCell(value: c.diasCredito),
+      'estatus':  PlutoCell(value: c.estatus),
+      '_obj':     PlutoCell(value: c),
+    });
+  }).toList();
+
+  // ─── KPIs ─────────────────────────────────────────────────────────────────
+  int get _totalClientes => MockData.clientes.length;
+  int get _segA => MockData.clientes.where((c) => c.segmento == 'A').length;
+  int get _segB => MockData.clientes.where((c) => c.segmento == 'B').length;
+  int get _segC => MockData.clientes.where((c) => c.segmento == 'C').length;
+  int get _activos => MockData.clientes.where((c) => c.estatus == 'activo').length;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
-    return Scaffold(
-      backgroundColor: t.background,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.business_outlined, size: 64, color: t.primary.withOpacity(0.4)),
-            const SizedBox(height: 20),
-            Text('Clientes', style: AppTheme.h1(t)),
-            const SizedBox(height: 8),
-            Text('Módulo Comercial', style: AppTheme.label(t).copyWith(color: t.textSecondary)),
-          ],
+    return ColoredBox(
+      color: t.background,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Header ────────────────────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Clientes', style: AppTheme.h1(t)),
+                const SizedBox(height: 2),
+                Text('$_totalClientes clientes empresariales  •  $_activos activos',
+                    style: AppTheme.label(t).copyWith(color: t.textSecondary)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          // ── KPI chips de segmento ─────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Row(
+              children: [
+                _segChip(t, 'Total', '$_totalClientes', t.info)
+                    .animate().fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                const SizedBox(width: 10),
+                _segChip(t, 'Seg. A', '$_segA', t.success)
+                    .animate(delay: 60.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                const SizedBox(width: 10),
+                _segChip(t, 'Seg. B', '$_segB', t.warning)
+                    .animate(delay: 120.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                const SizedBox(width: 10),
+                _segChip(t, 'Seg. C', '$_segC', t.neutral)
+                    .animate(delay: 180.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                const SizedBox(width: 10),
+                _segChip(t, 'Activos', '$_activos', t.success)
+                    .animate(delay: 240.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          // ── Filtros ───────────────────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Row(
+              children: [
+                _dropdown(t, 'Segmento',
+                  {'todos': 'Todos', 'A': 'Segmento A', 'B': 'Segmento B', 'C': 'Segmento C'},
+                  _filtroSegmento,
+                  (v) => setState(() { _filtroSegmento = v!; _rebuildGrid(); }),
+                ),
+                const SizedBox(width: 12),
+                _dropdown(t, 'Estatus',
+                  {'todos': 'Todos', 'activo': 'Activo', 'inactivo': 'Inactivo', 'suspendido': 'Suspendido'},
+                  _filtroEstatus,
+                  (v) => setState(() { _filtroEstatus = v!; _rebuildGrid(); }),
+                ),
+                const Spacer(),
+                if (_filtroSegmento != 'todos' || _filtroEstatus != 'todos')
+                  TextButton.icon(
+                    onPressed: () => setState(() { _filtroSegmento = 'todos'; _filtroEstatus = 'todos'; _rebuildGrid(); }),
+                    icon: const Icon(Icons.clear, size: 14),
+                    label: const Text('Limpiar'),
+                    style: TextButton.styleFrom(foregroundColor: t.textSecondary),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          // ── Grid ──────────────────────────────────────────────────────────
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+              child: Container(
+                decoration: AppTheme.tableDecoration(t),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: PlutoGrid(
+                    columns: _columns(t),
+                    rows: _rows,
+                    onLoaded: (e) {
+                      _sm = e.stateManager;
+                      _sm!.setShowColumnFilter(false);
+                    },
+                    configuration: _gridConfig(t),
+                    createFooter: (sm) {
+                      sm.setPageSize(20, notify: false);
+                      return PlutoPagination(sm);
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _rebuildGrid() {
+    if (_sm != null) {
+      _sm!.removeAllRows();
+      _sm!.appendRows(_rows);
+    }
+  }
+
+  // ─── Seg chip ─────────────────────────────────────────────────────────────
+  Widget _segChip(AppThemeData t, String label, String count, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: t.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 6),
+          Text(label, style: TextStyle(fontSize: 12, color: t.textSecondary)),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            child: Text(count, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── Dropdown filtro ──────────────────────────────────────────────────────
+  Widget _dropdown(AppThemeData t, String hint, Map<String, String> opts, String value, ValueChanged<String?> onChanged) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: t.border),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: value,
+          hint: Text(hint, style: TextStyle(fontSize: 13, color: t.textSecondary)),
+          style: TextStyle(fontSize: 13, color: t.textPrimary),
+          dropdownColor: t.surface,
+          borderRadius: BorderRadius.circular(8),
+          items: opts.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+          onChanged: onChanged,
         ),
       ),
     );
   }
+
+  // ─── Columnas ─────────────────────────────────────────────────────────────
+  List<PlutoColumn> _columns(AppThemeData t) => [
+    PlutoColumn(title: 'Razón Social', field: 'razon', type: PlutoColumnType.text(), width: 250),
+    PlutoColumn(title: 'RFC', field: 'rfc', type: PlutoColumnType.text(), width: 130),
+    PlutoColumn(title: 'Contacto', field: 'contacto', type: PlutoColumnType.text(), width: 180),
+    PlutoColumn(title: 'Ciudad / Estado', field: 'ciudad', type: PlutoColumnType.text(), width: 180),
+    PlutoColumn(title: 'Vendedor', field: 'vendedor', type: PlutoColumnType.text(), width: 160),
+    PlutoColumn(
+      title: 'Seg.', field: 'segmento', type: PlutoColumnType.text(), width: 70,
+      renderer: (ctx) => Center(child: _segBadge(ctx.cell.value.toString(), t)),
+    ),
+    PlutoColumn(
+      title: 'Límite Crédito', field: 'limite', type: PlutoColumnType.number(), width: 140,
+      formatter: (v) => moneyFormat((v as num).toDouble()),
+    ),
+    PlutoColumn(
+      title: 'Días Cred.', field: 'dias', type: PlutoColumnType.number(), width: 90,
+      formatter: (v) => '${v.toInt()} d',
+    ),
+    PlutoColumn(
+      title: 'Estatus', field: 'estatus', type: PlutoColumnType.text(), width: 110,
+      renderer: (ctx) => Align(
+        alignment: Alignment.centerLeft,
+        child: _estatusBadge(ctx.cell.value.toString(), t),
+      ),
+    ),
+    PlutoColumn(title: '', field: '_obj', type: PlutoColumnType.text(), width: 0, hide: true),
+  ];
+
+  // ─── Segmento badge ───────────────────────────────────────────────────────
+  Widget _segBadge(String seg, AppThemeData t) {
+    final color = switch (seg) {
+      'A' => t.success,
+      'B' => t.warning,
+      'C' => t.neutral,
+      _   => t.neutral,
+    };
+    return Container(
+      width: 28, height: 22,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Center(child: Text(seg, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color))),
+    );
+  }
+
+  // ─── Estatus badge ────────────────────────────────────────────────────────
+  Widget _estatusBadge(String estatus, AppThemeData t) {
+    final (Color fg, Color bg, String lbl) = switch (estatus) {
+      'activo'     => (t.success, t.successSoft, 'Activo'),
+      'inactivo'   => (t.neutral, t.border,      'Inactivo'),
+      'suspendido' => (t.error,   t.errorSoft,   'Suspendido'),
+      _            => (t.neutral, t.border,       estatus),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: fg.withValues(alpha: 0.35)),
+      ),
+      child: Text(lbl, style: AppTheme.badgeText(fg)),
+    );
+  }
+
+  // ─── Config grid ──────────────────────────────────────────────────────────
+  PlutoGridConfiguration _gridConfig(AppThemeData t) => PlutoGridConfiguration(
+    style: PlutoGridStyleConfig(
+      gridBackgroundColor: t.surface,
+      rowColor: t.surface,
+      oddRowColor: t.background,
+      borderColor: t.border,
+      gridBorderColor: Colors.transparent,
+      activatedBorderColor: t.primary,
+      columnTextStyle: AppTheme.tableHeader(t),
+      cellTextStyle: AppTheme.tableData(t),
+    ),
+    columnSize: const PlutoGridColumnSizeConfig(autoSizeMode: PlutoAutoSizeMode.scale),
+  );
 }

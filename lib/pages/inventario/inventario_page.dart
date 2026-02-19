@@ -41,17 +41,30 @@ class _InventarioPageState extends State<InventarioPage> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Row(children: [
                 _kpi(t, 'Total SKUs', '${prov.totalSKUs}', t.info,
-                    Icons.inventory_2_outlined)
-                    .animate().fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                        Icons.inventory_2_outlined)
+                    .animate()
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
                 const SizedBox(width: 12),
-                _kpi(t, 'Valor Inventario (costo)', moneyFormat(prov.valorInventario),
-                    t.indigo, Icons.account_balance_outlined)
-                    .animate(delay: 80.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                _kpi(
+                        t,
+                        'Valor Inventario (costo)',
+                        moneyFormat(prov.valorInventario),
+                        t.indigo,
+                        Icons.account_balance_outlined)
+                    .animate(delay: 80.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
                 const SizedBox(width: 12),
-                _kpi(t, 'Productos Bajo Stock', '${prov.productosBajoStock}',
-                    prov.productosBajoStock > 0 ? t.error : t.success,
-                    Icons.warning_amber_outlined)
-                    .animate(delay: 160.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                _kpi(
+                        t,
+                        'Productos Bajo Stock',
+                        '${prov.productosBajoStock}',
+                        prov.productosBajoStock > 0 ? t.error : t.success,
+                        Icons.warning_amber_outlined)
+                    .animate(delay: 160.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
               ]),
             ),
             const SizedBox(height: 14),
@@ -78,8 +91,9 @@ class _InventarioPageState extends State<InventarioPage> {
                     borderRadius: BorderRadius.circular(12),
                     child: PlutoGrid(
                       columns: _columns(t),
-                      rows:    prov.rows,
-                      onLoaded: (e) => e.stateManager.setShowColumnFilter(false),
+                      rows: prov.rows,
+                      onLoaded: (e) =>
+                          e.stateManager.setShowColumnFilter(false),
                       configuration: _gridConfig(t),
                       createFooter: (sm) {
                         sm.setPageSize(20, notify: false);
@@ -97,32 +111,42 @@ class _InventarioPageState extends State<InventarioPage> {
   }
 
   // ── KPI card ──────────────────────────────────────────────────────────────
-  Widget _kpi(AppThemeData t, String label, String value, Color color, IconData icon) =>
-    Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: AppTheme.cardDecoration(t),
-        child: Row(children: [
-          Container(
-            width: 40, height: 40,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+  Widget _kpi(AppThemeData t, String label, String value, Color color,
+          IconData icon) =>
+      Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: AppTheme.cardDecoration(t),
+          child: Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 20),
             ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: AppTheme.label(t)),
-            const SizedBox(height: 4),
-            Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.textPrimary)),
-          ])),
-        ]),
-      ),
-    );
+            const SizedBox(width: 12),
+            Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  Text(label, style: AppTheme.label(t)),
+                  const SizedBox(height: 4),
+                  Text(value,
+                      style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: t.textPrimary)),
+                ])),
+          ]),
+        ),
+      );
 
   // ── Filtro categorías ─────────────────────────────────────────────────────
-  Widget _filtroCategorias(BuildContext ctx, AppThemeData t, InventarioProvider prov) {
+  Widget _filtroCategorias(
+      BuildContext ctx, AppThemeData t, InventarioProvider prov) {
     final cats = ['todos', ...prov.categorias];
     return Row(children: [
       Text('Categoría: ', style: AppTheme.label(t)),
@@ -138,7 +162,8 @@ class _InventarioPageState extends State<InventarioPage> {
                 child: FilterChip(
                   label: Text(c == 'todos' ? 'Todos' : c),
                   selected: active,
-                  onSelected: (_) => ctx.read<InventarioProvider>().setCategoria(c),
+                  onSelected: (_) =>
+                      ctx.read<InventarioProvider>().setCategoria(c),
                   selectedColor: t.primary.withValues(alpha: 0.14),
                   backgroundColor: t.surface,
                   side: BorderSide(color: active ? t.primary : t.border),
@@ -157,9 +182,15 @@ class _InventarioPageState extends State<InventarioPage> {
   }
 
   // ── Filtro estatus ────────────────────────────────────────────────────────
-  Widget _filtroEstatus(BuildContext ctx, AppThemeData t, InventarioProvider prov) {
+  Widget _filtroEstatus(
+      BuildContext ctx, AppThemeData t, InventarioProvider prov) {
     const opts = ['todos', 'activo', 'descontinuado', 'agotado'];
-    const labels = {'todos': 'Todos', 'activo': 'Activo', 'descontinuado': 'Descontinuado', 'agotado': 'Agotado'};
+    const labels = {
+      'todos': 'Todos',
+      'activo': 'Activo',
+      'descontinuado': 'Descontinuado',
+      'agotado': 'Agotado'
+    };
     return Row(children: [
       Text('Estatus: ', style: AppTheme.label(t)),
       const SizedBox(width: 8),
@@ -187,53 +218,108 @@ class _InventarioPageState extends State<InventarioPage> {
 
   // ── Columnas ──────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
-    PlutoColumn(title: 'SKU',         field: 'clave',       type: PlutoColumnType.text(), width: 100),
-    PlutoColumn(title: 'Descripción', field: 'descripcion', type: PlutoColumnType.text(), width: 280),
-    PlutoColumn(title: 'Categoría',   field: 'categoria',   type: PlutoColumnType.text(), width: 130),
-    PlutoColumn(title: 'Unidad',      field: 'unidad',      type: PlutoColumnType.text(), width: 70),
-    PlutoColumn(title: 'Stock',       field: 'stock',       type: PlutoColumnType.number(), width: 80),
-    PlutoColumn(title: 'Reservado',   field: 'reservado',   type: PlutoColumnType.number(), width: 90),
-    PlutoColumn(
-      title: 'Disponible', field: 'disponible', type: PlutoColumnType.number(), width: 90,
-      renderer: (ctx) {
-        final val = (ctx.cell.value as num).toInt();
-        final color = val <= 20 ? t.error : val <= 50 ? t.warning : t.success;
-        return Text('$val', style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13));
-      },
-    ),
-    PlutoColumn(
-      title: 'Precio Lista', field: 'precio', type: PlutoColumnType.number(), width: 120,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: 'Costo', field: 'costo', type: PlutoColumnType.number(), width: 110,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: 'Margen %', field: 'margen', type: PlutoColumnType.number(), width: 90,
-      renderer: (ctx) {
-        final pct = (ctx.cell.value as num).toDouble();
-        final color = pct >= 30 ? t.success : pct >= 15 ? t.warning : t.error;
-        return Text('${pct.toStringAsFixed(1)} %',
-          style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13));
-      },
-    ),
-    PlutoColumn(
-      title: 'Estatus', field: 'estatus', type: PlutoColumnType.text(), width: 120,
-      renderer: (ctx) => Align(
-        alignment: Alignment.centerLeft,
-        child: _badge(ctx.cell.value.toString(), t),
-      ),
-    ),
-    PlutoColumn(title: '', field: '_obj', type: PlutoColumnType.text(), width: 0, hide: true),
-  ];
+        PlutoColumn(
+            title: 'SKU',
+            field: 'clave',
+            type: PlutoColumnType.text(),
+            width: 100),
+        PlutoColumn(
+            title: 'Descripción',
+            field: 'descripcion',
+            type: PlutoColumnType.text(),
+            width: 280),
+        PlutoColumn(
+            title: 'Categoría',
+            field: 'categoria',
+            type: PlutoColumnType.text(),
+            width: 130),
+        PlutoColumn(
+            title: 'Unidad',
+            field: 'unidad',
+            type: PlutoColumnType.text(),
+            width: 70),
+        PlutoColumn(
+            title: 'Stock',
+            field: 'stock',
+            type: PlutoColumnType.number(),
+            width: 80),
+        PlutoColumn(
+            title: 'Reservado',
+            field: 'reservado',
+            type: PlutoColumnType.number(),
+            width: 90),
+        PlutoColumn(
+          title: 'Disponible',
+          field: 'disponible',
+          type: PlutoColumnType.number(),
+          width: 90,
+          renderer: (ctx) {
+            final val = (ctx.cell.value as num).toInt();
+            final color = val <= 20
+                ? t.error
+                : val <= 50
+                    ? t.warning
+                    : t.success;
+            return Text('$val',
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.w600, fontSize: 13));
+          },
+        ),
+        PlutoColumn(
+          title: 'Precio Lista',
+          field: 'precio',
+          type: PlutoColumnType.number(),
+          width: 120,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: 'Costo',
+          field: 'costo',
+          type: PlutoColumnType.number(),
+          width: 110,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: 'Margen %',
+          field: 'margen',
+          type: PlutoColumnType.number(),
+          width: 90,
+          renderer: (ctx) {
+            final pct = (ctx.cell.value as num).toDouble();
+            final color = pct >= 30
+                ? t.success
+                : pct >= 15
+                    ? t.warning
+                    : t.error;
+            return Text('${pct.toStringAsFixed(1)} %',
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.w600, fontSize: 13));
+          },
+        ),
+        PlutoColumn(
+          title: 'Estatus',
+          field: 'estatus',
+          type: PlutoColumnType.text(),
+          width: 120,
+          renderer: (ctx) => Align(
+            alignment: Alignment.centerLeft,
+            child: _badge(ctx.cell.value.toString(), t),
+          ),
+        ),
+        PlutoColumn(
+            title: '',
+            field: '_obj',
+            type: PlutoColumnType.text(),
+            width: 0,
+            hide: true),
+      ];
 
   Widget _badge(String estatus, AppThemeData t) {
     final (Color fg, Color bg, String lbl) = switch (estatus) {
-      'activo'        => (t.success, t.successSoft, 'Activo'),
-      'agotado'       => (t.error,   t.errorSoft,   'Agotado'),
-      'descontinuado' => (t.neutral, t.border,      'Descontinuado'),
-      _               => (t.neutral, t.border,       estatus),
+      'activo' => (t.success, t.successSoft, 'Activo'),
+      'agotado' => (t.error, t.errorSoft, 'Agotado'),
+      'descontinuado' => (t.neutral, t.border, 'Descontinuado'),
+      _ => (t.neutral, t.border, estatus),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -247,16 +333,17 @@ class _InventarioPageState extends State<InventarioPage> {
   }
 
   PlutoGridConfiguration _gridConfig(AppThemeData t) => PlutoGridConfiguration(
-    style: PlutoGridStyleConfig(
-      gridBackgroundColor: t.surface,
-      rowColor:            t.surface,
-      oddRowColor:         t.background,
-      borderColor:         t.border,
-      gridBorderColor:     Colors.transparent,
-      activatedBorderColor: t.primary,
-      columnTextStyle:     AppTheme.tableHeader(t),
-      cellTextStyle:       AppTheme.tableData(t),
-    ),
-    columnSize: const PlutoGridColumnSizeConfig(autoSizeMode: PlutoAutoSizeMode.scale),
-  );
+        style: PlutoGridStyleConfig(
+          gridBackgroundColor: t.surface,
+          rowColor: t.surface,
+          oddRowColor: t.background,
+          borderColor: t.border,
+          gridBorderColor: Colors.transparent,
+          activatedBorderColor: t.primary,
+          columnTextStyle: AppTheme.tableHeader(t),
+          cellTextStyle: AppTheme.tableData(t),
+        ),
+        columnSize: const PlutoGridColumnSizeConfig(
+            autoSizeMode: PlutoAutoSizeMode.scale),
+      );
 }

@@ -45,17 +45,23 @@ class _FacturasPageState extends State<FacturasPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
                   children: [
-                    _kpiCard(t, 'Total Facturado', prov.totalFacturado,
-                        t.info, Icons.receipt_long_outlined)
-                        .animate().fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    _kpiCard(t, 'Total Facturado', prov.totalFacturado, t.info,
+                            Icons.receipt_long_outlined)
+                        .animate()
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.12, end: 0, duration: 300.ms),
                     const SizedBox(width: 12),
-                    _kpiCard(t, 'Total Cobrado', prov.totalCobrado,
-                        t.success, Icons.check_circle_outline)
-                        .animate(delay: 80.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    _kpiCard(t, 'Total Cobrado', prov.totalCobrado, t.success,
+                            Icons.check_circle_outline)
+                        .animate(delay: 80.ms)
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.12, end: 0, duration: 300.ms),
                     const SizedBox(width: 12),
                     _kpiCard(t, 'Saldo Pendiente', prov.totalSaldoPendiente,
-                        t.error, Icons.warning_amber_outlined)
-                        .animate(delay: 160.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                            t.error, Icons.warning_amber_outlined)
+                        .animate(delay: 160.ms)
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.12, end: 0, duration: 300.ms),
                   ],
                 ),
               ),
@@ -99,7 +105,8 @@ class _FacturasPageState extends State<FacturasPage> {
   }
 
   // ─── KPI card ─────────────────────────────────────────────────────────────
-  Widget _kpiCard(AppThemeData t, String label, double value, Color color, IconData icon) {
+  Widget _kpiCard(
+      AppThemeData t, String label, double value, Color color, IconData icon) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -107,7 +114,8 @@ class _FacturasPageState extends State<FacturasPage> {
         child: Row(
           children: [
             Container(
-              width: 40, height: 40,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
@@ -137,7 +145,14 @@ class _FacturasPageState extends State<FacturasPage> {
 
   // ─── Filtros chips ────────────────────────────────────────────────────────
   Widget _filtros(BuildContext ctx, AppThemeData t, FacturaProvider prov) {
-    const chips = ['todos', 'emitida', 'parcial', 'pagada', 'vencida', 'cancelada'];
+    const chips = [
+      'todos',
+      'emitida',
+      'parcial',
+      'pagada',
+      'vencida',
+      'cancelada'
+    ];
     final labels = {
       'todos': 'Todos',
       'emitida': 'Emitida',
@@ -169,63 +184,84 @@ class _FacturasPageState extends State<FacturasPage> {
 
   // ─── Columnas ─────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
-    PlutoColumn(
-      title: 'Folio', field: 'id', type: PlutoColumnType.text(),
-      width: 130,
-    ),
-    PlutoColumn(
-      title: 'UUID', field: 'uuid', type: PlutoColumnType.text(),
-      width: 150,
-    ),
-    PlutoColumn(
-      title: 'Cliente', field: 'cliente', type: PlutoColumnType.text(),
-      width: 200,
-    ),
-    PlutoColumn(
-      title: 'OV', field: 'ov', type: PlutoColumnType.text(),
-      width: 130,
-    ),
-    PlutoColumn(
-      title: 'Fecha', field: 'fecha', type: PlutoColumnType.text(),
-      width: 100,
-    ),
-    PlutoColumn(
-      title: 'Vencimiento', field: 'vencimiento', type: PlutoColumnType.text(),
-      width: 110,
-    ),
-    PlutoColumn(
-      title: 'Total MXN', field: 'total', type: PlutoColumnType.number(),
-      width: 130,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: 'Saldo MXN', field: 'saldo', type: PlutoColumnType.number(),
-      width: 130,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: 'Estatus', field: 'estatus', type: PlutoColumnType.text(),
-      width: 110,
-      renderer: (ctx) => Align(
-        alignment: Alignment.centerLeft,
-        child: _badge(ctx.cell.value.toString(), t),
-      ),
-    ),
-    PlutoColumn(
-      title: '', field: '_obj', type: PlutoColumnType.text(),
-      width: 0, hide: true,
-    ),
-  ];
+        PlutoColumn(
+          title: 'Folio',
+          field: 'id',
+          type: PlutoColumnType.text(),
+          width: 130,
+        ),
+        PlutoColumn(
+          title: 'UUID',
+          field: 'uuid',
+          type: PlutoColumnType.text(),
+          width: 150,
+        ),
+        PlutoColumn(
+          title: 'Cliente',
+          field: 'cliente',
+          type: PlutoColumnType.text(),
+          width: 200,
+        ),
+        PlutoColumn(
+          title: 'OV',
+          field: 'ov',
+          type: PlutoColumnType.text(),
+          width: 130,
+        ),
+        PlutoColumn(
+          title: 'Fecha',
+          field: 'fecha',
+          type: PlutoColumnType.text(),
+          width: 100,
+        ),
+        PlutoColumn(
+          title: 'Vencimiento',
+          field: 'vencimiento',
+          type: PlutoColumnType.text(),
+          width: 110,
+        ),
+        PlutoColumn(
+          title: 'Total MXN',
+          field: 'total',
+          type: PlutoColumnType.number(),
+          width: 130,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: 'Saldo MXN',
+          field: 'saldo',
+          type: PlutoColumnType.number(),
+          width: 130,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: 'Estatus',
+          field: 'estatus',
+          type: PlutoColumnType.text(),
+          width: 110,
+          renderer: (ctx) => Align(
+            alignment: Alignment.centerLeft,
+            child: _badge(ctx.cell.value.toString(), t),
+          ),
+        ),
+        PlutoColumn(
+          title: '',
+          field: '_obj',
+          type: PlutoColumnType.text(),
+          width: 0,
+          hide: true,
+        ),
+      ];
 
   // ─── Badge ────────────────────────────────────────────────────────────────
   Widget _badge(String estatus, AppThemeData t) {
     final (Color fg, Color bg, String lbl) = switch (estatus) {
-      'emitida'   => (t.info,    t.infoSoft,    'Emitida'),
-      'parcial'   => (t.warning, t.warningSoft, 'Parcial'),
-      'pagada'    => (t.success, t.successSoft, 'Pagada'),
-      'vencida'   => (t.error,   t.errorSoft,   'Vencida'),
-      'cancelada' => (t.neutral, t.border,      'Cancelada'),
-      _           => (t.neutral, t.border,       estatus),
+      'emitida' => (t.info, t.infoSoft, 'Emitida'),
+      'parcial' => (t.warning, t.warningSoft, 'Parcial'),
+      'pagada' => (t.success, t.successSoft, 'Pagada'),
+      'vencida' => (t.error, t.errorSoft, 'Vencida'),
+      'cancelada' => (t.neutral, t.border, 'Cancelada'),
+      _ => (t.neutral, t.border, estatus),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -240,18 +276,18 @@ class _FacturasPageState extends State<FacturasPage> {
 
   // ─── Config grid ──────────────────────────────────────────────────────────
   PlutoGridConfiguration _gridConfig(AppThemeData t) => PlutoGridConfiguration(
-    style: PlutoGridStyleConfig(
-      gridBackgroundColor: t.surface,
-      rowColor: t.surface,
-      oddRowColor: t.background,
-      borderColor: t.border,
-      gridBorderColor: Colors.transparent,
-      activatedBorderColor: t.primary,
-      columnTextStyle: AppTheme.tableHeader(t),
-      cellTextStyle: AppTheme.tableData(t),
-    ),
-    columnSize: const PlutoGridColumnSizeConfig(
-      autoSizeMode: PlutoAutoSizeMode.scale,
-    ),
-  );
+        style: PlutoGridStyleConfig(
+          gridBackgroundColor: t.surface,
+          rowColor: t.surface,
+          oddRowColor: t.background,
+          borderColor: t.border,
+          gridBorderColor: Colors.transparent,
+          activatedBorderColor: t.primary,
+          columnTextStyle: AppTheme.tableHeader(t),
+          cellTextStyle: AppTheme.tableData(t),
+        ),
+        columnSize: const PlutoGridColumnSizeConfig(
+          autoSizeMode: PlutoAutoSizeMode.scale,
+        ),
+      );
 }

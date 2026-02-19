@@ -26,6 +26,8 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => VisualStateProvider()),
+        ChangeNotifierProvider(create: (_) => CotizacionProvider()),
+        ChangeNotifierProvider(create: (_) => OrdenVentaProvider()),
         ChangeNotifierProvider(create: (_) => FacturaProvider()),
         ChangeNotifierProvider(create: (_) => CobroProvider()),
         ChangeNotifierProvider(create: (_) => PagoProvider()),

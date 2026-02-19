@@ -16,39 +16,48 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
   PlutoGridStateManager? _sm;
 
   // ── Filtros locales ───────────────────────────────────────────────────────────
-  String _filtroModulo  = 'todos';
-  String _filtroAccion  = 'todos';
+  String _filtroModulo = 'todos';
+  String _filtroAccion = 'todos';
   String _filtroUsuario = 'todos';
 
   final _dtFmt = DateFormat('dd/MM/yyyy HH:mm', 'es_MX');
 
   List<EventoAuditoria> get _filtrados {
     return MockData.auditoria.where((e) {
-      if (_filtroModulo  != 'todos' && e.modulo  != _filtroModulo)  return false;
-      if (_filtroAccion  != 'todos' && e.accion  != _filtroAccion)  return false;
-      if (_filtroUsuario != 'todos' && e.usuario != _filtroUsuario) return false;
+      if (_filtroModulo != 'todos' && e.modulo != _filtroModulo) return false;
+      if (_filtroAccion != 'todos' && e.accion != _filtroAccion) return false;
+      if (_filtroUsuario != 'todos' && e.usuario != _filtroUsuario)
+        return false;
       return true;
     }).toList();
   }
 
-  List<PlutoRow> get _rows => _filtrados.map((e) => PlutoRow(cells: {
-    'ts':      PlutoCell(value: _dtFmt.format(e.timestamp)),
-    'usuario': PlutoCell(value: e.usuario),
-    'modulo':  PlutoCell(value: e.modulo),
-    'accion':  PlutoCell(value: e.accion),
-    'desc':    PlutoCell(value: e.descripcion),
-    'ref':     PlutoCell(value: e.referencia ?? '-'),
-  })).toList();
+  List<PlutoRow> get _rows => _filtrados
+      .map((e) => PlutoRow(cells: {
+            'ts': PlutoCell(value: _dtFmt.format(e.timestamp)),
+            'usuario': PlutoCell(value: e.usuario),
+            'modulo': PlutoCell(value: e.modulo),
+            'accion': PlutoCell(value: e.accion),
+            'desc': PlutoCell(value: e.descripcion),
+            'ref': PlutoCell(value: e.referencia ?? '-'),
+          }))
+      .toList();
 
   // ── Colores de acción ─────────────────────────────────────────────────────────
   Color _accionColor(String accion, AppThemeData t) {
     switch (accion) {
-      case 'crear':    return t.success;
-      case 'editar':   return t.info;
-      case 'eliminar': return t.error;
-      case 'aprobar':  return t.indigo;
-      case 'cancelar': return t.warning;
-      default:         return t.neutral;
+      case 'crear':
+        return t.success;
+      case 'editar':
+        return t.info;
+      case 'eliminar':
+        return t.error;
+      case 'aprobar':
+        return t.indigo;
+      case 'cancelar':
+        return t.warning;
+      default:
+        return t.neutral;
     }
   }
 
@@ -72,113 +81,136 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
           border: Border.all(color: c.withOpacity(0.35)),
         ),
         child: Text(accion.toUpperCase(),
-            style: TextStyle(color: c, fontWeight: FontWeight.w700, fontSize: 10, letterSpacing: 0.4)),
+            style: TextStyle(
+                color: c,
+                fontWeight: FontWeight.w700,
+                fontSize: 10,
+                letterSpacing: 0.4)),
       ),
     ]);
   }
 
   // ── Columnas ──────────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
-    PlutoColumn(
-      title: 'Fecha / Hora',
-      field: 'ts',
-      type: PlutoColumnType.text(),
-      width: 145,
-      renderer: (r) => Text(r.cell.value.toString(),
-          style: TextStyle(color: t.textSecondary, fontSize: 12, letterSpacing: 0.2)),
-    ),
-    PlutoColumn(
-      title: 'Usuario',
-      field: 'usuario',
-      type: PlutoColumnType.text(),
-      width: 170,
-      renderer: (r) => Row(children: [
-        CircleAvatar(
-          radius: 13,
-          backgroundColor: t.primary.withOpacity(0.12),
-          child: Text(r.cell.value.toString().substring(0, 1).toUpperCase(),
-              style: TextStyle(color: t.primary, fontSize: 11, fontWeight: FontWeight.w700)),
+        PlutoColumn(
+          title: 'Fecha / Hora',
+          field: 'ts',
+          type: PlutoColumnType.text(),
+          width: 145,
+          renderer: (r) => Text(r.cell.value.toString(),
+              style: TextStyle(
+                  color: t.textSecondary, fontSize: 12, letterSpacing: 0.2)),
         ),
-        const SizedBox(width: 7),
-        Expanded(child: Text(r.cell.value.toString(),
-            style: TextStyle(color: t.textPrimary, fontSize: 12), overflow: TextOverflow.ellipsis)),
-      ]),
-    ),
-    PlutoColumn(
-      title: 'Módulo',
-      field: 'modulo',
-      type: PlutoColumnType.text(),
-      width: 140,
-      renderer: (r) {
-        final mod = r.cell.value.toString().replaceAll('_', ' ');
-        return Text(mod[0].toUpperCase() + mod.substring(1),
-            style: TextStyle(color: t.textPrimary, fontSize: 12));
-      },
-    ),
-    PlutoColumn(
-      title: 'Acción',
-      field: 'accion',
-      type: PlutoColumnType.text(),
-      width: 130,
-      renderer: (r) => _accionBadge(r.cell.value.toString(), t),
-    ),
-    PlutoColumn(
-      title: 'Descripción',
-      field: 'desc',
-      type: PlutoColumnType.text(),
-      width: 340,
-      renderer: (r) => Tooltip(
-        message: r.cell.value.toString(),
-        child: Text(r.cell.value.toString(),
-            style: TextStyle(color: t.textPrimary, fontSize: 12), overflow: TextOverflow.ellipsis),
-      ),
-    ),
-    PlutoColumn(
-      title: 'Referencia',
-      field: 'ref',
-      type: PlutoColumnType.text(),
-      width: 150,
-      renderer: (r) => Text(r.cell.value.toString(),
-          style: TextStyle(
-              color: r.cell.value.toString() != '-' ? t.info : t.textDisabled,
-              fontSize: 12,
-              fontWeight: r.cell.value.toString() != '-' ? FontWeight.w600 : FontWeight.w400)),
-    ),
-  ];
+        PlutoColumn(
+          title: 'Usuario',
+          field: 'usuario',
+          type: PlutoColumnType.text(),
+          width: 170,
+          renderer: (r) => Row(children: [
+            CircleAvatar(
+              radius: 13,
+              backgroundColor: t.primary.withOpacity(0.12),
+              child: Text(r.cell.value.toString().substring(0, 1).toUpperCase(),
+                  style: TextStyle(
+                      color: t.primary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+                child: Text(r.cell.value.toString(),
+                    style: TextStyle(color: t.textPrimary, fontSize: 12),
+                    overflow: TextOverflow.ellipsis)),
+          ]),
+        ),
+        PlutoColumn(
+          title: 'Módulo',
+          field: 'modulo',
+          type: PlutoColumnType.text(),
+          width: 140,
+          renderer: (r) {
+            final mod = r.cell.value.toString().replaceAll('_', ' ');
+            return Text(mod[0].toUpperCase() + mod.substring(1),
+                style: TextStyle(color: t.textPrimary, fontSize: 12));
+          },
+        ),
+        PlutoColumn(
+          title: 'Acción',
+          field: 'accion',
+          type: PlutoColumnType.text(),
+          width: 130,
+          renderer: (r) => _accionBadge(r.cell.value.toString(), t),
+        ),
+        PlutoColumn(
+          title: 'Descripción',
+          field: 'desc',
+          type: PlutoColumnType.text(),
+          width: 340,
+          renderer: (r) => Tooltip(
+            message: r.cell.value.toString(),
+            child: Text(r.cell.value.toString(),
+                style: TextStyle(color: t.textPrimary, fontSize: 12),
+                overflow: TextOverflow.ellipsis),
+          ),
+        ),
+        PlutoColumn(
+          title: 'Referencia',
+          field: 'ref',
+          type: PlutoColumnType.text(),
+          width: 150,
+          renderer: (r) => Text(r.cell.value.toString(),
+              style: TextStyle(
+                  color:
+                      r.cell.value.toString() != '-' ? t.info : t.textDisabled,
+                  fontSize: 12,
+                  fontWeight: r.cell.value.toString() != '-'
+                      ? FontWeight.w600
+                      : FontWeight.w400)),
+        ),
+      ];
 
   PlutoGridConfiguration _gridConfig(AppThemeData t) => PlutoGridConfiguration(
-    style: PlutoGridStyleConfig(
-      gridBackgroundColor: t.surface,
-      rowColor: t.surface,
-      oddRowColor: t.isDark ? const Color(0xFF1E3349) : const Color(0xFFF9FBFD),
-      activatedColor: t.primary.withOpacity(0.07),
-      borderColor: t.border,
-      gridBorderColor: t.border,
-      columnTextStyle: TextStyle(color: t.textSecondary, fontWeight: FontWeight.w600, fontSize: 12),
-      cellTextStyle: TextStyle(color: t.textPrimary, fontSize: 12),
-    ),
-    columnSize: const PlutoGridColumnSizeConfig(autoSizeMode: PlutoAutoSizeMode.scale),
-  );
+        style: PlutoGridStyleConfig(
+          gridBackgroundColor: t.surface,
+          rowColor: t.surface,
+          oddRowColor:
+              t.isDark ? const Color(0xFF1E3349) : const Color(0xFFF9FBFD),
+          activatedColor: t.primary.withOpacity(0.07),
+          borderColor: t.border,
+          gridBorderColor: t.border,
+          columnTextStyle: TextStyle(
+              color: t.textSecondary,
+              fontWeight: FontWeight.w600,
+              fontSize: 12),
+          cellTextStyle: TextStyle(color: t.textPrimary, fontSize: 12),
+        ),
+        columnSize: const PlutoGridColumnSizeConfig(
+            autoSizeMode: PlutoAutoSizeMode.scale),
+      );
 
   // ── Listas de opciones para filtros ──────────────────────────────────────────
   List<String> get _modulos {
-    final set = MockData.auditoria.map((e) => e.modulo).toSet().toList()..sort();
+    final set = MockData.auditoria.map((e) => e.modulo).toSet().toList()
+      ..sort();
     return ['todos', ...set];
   }
 
   List<String> get _acciones {
-    final set = MockData.auditoria.map((e) => e.accion).toSet().toList()..sort();
+    final set = MockData.auditoria.map((e) => e.accion).toSet().toList()
+      ..sort();
     return ['todos', ...set];
   }
 
   List<String> get _usuariosLista {
-    final set = MockData.auditoria.map((e) => e.usuario).toSet().toList()..sort();
+    final set = MockData.auditoria.map((e) => e.usuario).toSet().toList()
+      ..sort();
     return ['todos', ...set];
   }
 
   String _moduloLabel(String m) {
     if (m == 'todos') return 'Todos los módulos';
-    return m.replaceAll('_', ' ')
+    return m
+        .replaceAll('_', ' ')
         .split(' ')
         .map((w) => w[0].toUpperCase() + w.substring(1))
         .join(' ');
@@ -192,7 +224,8 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
 
     // Conteo de acciones para chips
     final cuentas = <String, int>{};
-    for (final e in MockData.auditoria) cuentas[e.accion] = (cuentas[e.accion] ?? 0) + 1;
+    for (final e in MockData.auditoria)
+      cuentas[e.accion] = (cuentas[e.accion] ?? 0) + 1;
 
     return ColoredBox(
       color: t.background,
@@ -203,19 +236,27 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
             child: Row(children: [
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Auditoría del Sistema', style: AppTheme.h1(t)),
-                const SizedBox(height: 2),
-                Text('${data.length} eventos${data.length != MockData.auditoria.length ? ' (filtrados de ${MockData.auditoria.length})' : ''}',
-                    style: AppTheme.label(t).copyWith(color: t.textSecondary)),
-              ])),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text('Auditoría del Sistema', style: AppTheme.h1(t)),
+                    const SizedBox(height: 2),
+                    Text(
+                        '${data.length} eventos${data.length != MockData.auditoria.length ? ' (filtrados de ${MockData.auditoria.length})' : ''}',
+                        style:
+                            AppTheme.label(t).copyWith(color: t.textSecondary)),
+                  ])),
               // KPI chips de acciones
               Wrap(spacing: 8, children: [
-                _accionKpiChip(t, 'Crear',    'crear',    cuentas['crear'] ?? 0),
-                _accionKpiChip(t, 'Editar',   'editar',   cuentas['editar'] ?? 0),
-                _accionKpiChip(t, 'Eliminar', 'eliminar', cuentas['eliminar'] ?? 0),
-                _accionKpiChip(t, 'Aprobar',  'aprobar',  cuentas['aprobar'] ?? 0),
-                _accionKpiChip(t, 'Cancelar', 'cancelar', cuentas['cancelar'] ?? 0),
+                _accionKpiChip(t, 'Crear', 'crear', cuentas['crear'] ?? 0),
+                _accionKpiChip(t, 'Editar', 'editar', cuentas['editar'] ?? 0),
+                _accionKpiChip(
+                    t, 'Eliminar', 'eliminar', cuentas['eliminar'] ?? 0),
+                _accionKpiChip(
+                    t, 'Aprobar', 'aprobar', cuentas['aprobar'] ?? 0),
+                _accionKpiChip(
+                    t, 'Cancelar', 'cancelar', cuentas['cancelar'] ?? 0),
               ]),
             ]),
           ),
@@ -232,25 +273,66 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
                 border: Border.all(color: t.border),
               ),
               child: Row(children: [
-                Icon(Icons.filter_list_outlined, size: 17, color: t.textSecondary),
+                Icon(Icons.filter_list_outlined,
+                    size: 17, color: t.textSecondary),
                 const SizedBox(width: 8),
-                Text('Filtrar:', style: TextStyle(color: t.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text('Filtrar:',
+                    style: TextStyle(
+                        color: t.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600)),
                 const SizedBox(width: 12),
-                Expanded(child: _dropdown(t, 'Módulo', _filtroModulo, _modulos, _moduloLabel,
-                    (v) => setState(() { _filtroModulo = v!; _sm?.resetCurrentState(); }))),
+                Expanded(
+                    child: _dropdown(
+                        t,
+                        'Módulo',
+                        _filtroModulo,
+                        _modulos,
+                        _moduloLabel,
+                        (v) => setState(() {
+                              _filtroModulo = v!;
+                              _sm?.resetCurrentState();
+                            }))),
                 const SizedBox(width: 10),
-                Expanded(child: _dropdown(t, 'Acción', _filtroAccion, _acciones, _accionLabel,
-                    (v) => setState(() { _filtroAccion = v!; _sm?.resetCurrentState(); }))),
+                Expanded(
+                    child: _dropdown(
+                        t,
+                        'Acción',
+                        _filtroAccion,
+                        _acciones,
+                        _accionLabel,
+                        (v) => setState(() {
+                              _filtroAccion = v!;
+                              _sm?.resetCurrentState();
+                            }))),
                 const SizedBox(width: 10),
-                Expanded(child: _dropdown(t, 'Usuario', _filtroUsuario, _usuariosLista, (v) => v == 'todos' ? 'Todos' : v,
-                    (v) => setState(() { _filtroUsuario = v!; _sm?.resetCurrentState(); }))),
+                Expanded(
+                    child: _dropdown(
+                        t,
+                        'Usuario',
+                        _filtroUsuario,
+                        _usuariosLista,
+                        (v) => v == 'todos' ? 'Todos' : v,
+                        (v) => setState(() {
+                              _filtroUsuario = v!;
+                              _sm?.resetCurrentState();
+                            }))),
                 const SizedBox(width: 10),
-                if (_filtroModulo != 'todos' || _filtroAccion != 'todos' || _filtroUsuario != 'todos')
+                if (_filtroModulo != 'todos' ||
+                    _filtroAccion != 'todos' ||
+                    _filtroUsuario != 'todos')
                   TextButton.icon(
-                    onPressed: () => setState(() { _filtroModulo = 'todos'; _filtroAccion = 'todos'; _filtroUsuario = 'todos'; }),
+                    onPressed: () => setState(() {
+                      _filtroModulo = 'todos';
+                      _filtroAccion = 'todos';
+                      _filtroUsuario = 'todos';
+                    }),
                     icon: const Icon(Icons.clear, size: 14),
                     label: const Text('Limpiar'),
-                    style: TextButton.styleFrom(foregroundColor: t.error, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
+                    style: TextButton.styleFrom(
+                        foregroundColor: t.error,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 6)),
                   ),
               ]),
             ),
@@ -297,27 +379,43 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
         labelText: hint,
         labelStyle: TextStyle(color: t.textSecondary, fontSize: 11),
         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: t.border)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: t.border)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: t.primary, width: 1.5)),
-        filled: true, fillColor: t.background,
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: t.border)),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: t.border)),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: t.primary, width: 1.5)),
+        filled: true,
+        fillColor: t.background,
       ),
       style: TextStyle(color: t.textPrimary, fontSize: 12),
       dropdownColor: t.surface,
-      items: opts.map((o) => DropdownMenuItem(value: o, child: Text(toLabel(o), overflow: TextOverflow.ellipsis))).toList(),
+      items: opts
+          .map((o) => DropdownMenuItem(
+              value: o,
+              child: Text(toLabel(o), overflow: TextOverflow.ellipsis)))
+          .toList(),
       onChanged: onChange,
     );
   }
 
   String _accionLabel(String a) {
     const map = {
-      'todos': 'Todas las acciones', 'crear': 'Crear', 'editar': 'Editar',
-      'eliminar': 'Eliminar', 'aprobar': 'Aprobar', 'cancelar': 'Cancelar',
+      'todos': 'Todas las acciones',
+      'crear': 'Crear',
+      'editar': 'Editar',
+      'eliminar': 'Eliminar',
+      'aprobar': 'Aprobar',
+      'cancelar': 'Cancelar',
     };
     return map[a] ?? a;
   }
 
-  Widget _accionKpiChip(AppThemeData t, String label, String accion, int count) {
+  Widget _accionKpiChip(
+      AppThemeData t, String label, String accion, int count) {
     final c = _accionColor(accion, t);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -327,12 +425,18 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
         border: Border.all(color: c.withOpacity(0.25)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(label, style: TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w600)),
+        Text(label,
+            style:
+                TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w600)),
         const SizedBox(width: 5),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-          decoration: BoxDecoration(color: c.withOpacity(0.2), borderRadius: BorderRadius.circular(4)),
-          child: Text('$count', style: TextStyle(color: c, fontSize: 10, fontWeight: FontWeight.w800)),
+          decoration: BoxDecoration(
+              color: c.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(4)),
+          child: Text('$count',
+              style: TextStyle(
+                  color: c, fontSize: 10, fontWeight: FontWeight.w800)),
         ),
       ]),
     );
