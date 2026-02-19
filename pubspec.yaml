@@ -54,6 +54,7 @@ dependencies:
   customizable_counter: ^1.0.4
   drop_down_list_menu: ^0.0.9
   fl_chart: ^0.69.0
+  syncfusion_flutter_charts: ^28.1.1
   fl_heatmap: ^0.4.4
   flip_card: ^0.7.0
   flutter_credit_card: ^4.0.1
