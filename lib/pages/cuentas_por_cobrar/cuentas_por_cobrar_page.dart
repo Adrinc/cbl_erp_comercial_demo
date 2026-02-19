@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:nethive_neo/providers/providers.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class CuentasPorCobrarPage extends StatefulWidget {
   const CuentasPorCobrarPage({super.key});
@@ -23,6 +24,7 @@ class _CxCPageState extends State<CuentasPorCobrarPage> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width <= 768;
     return Consumer<CobroProvider>(
       builder: (context, prov, _) => ColoredBox(
         color: t.background,
@@ -48,20 +50,54 @@ class _CxCPageState extends State<CuentasPorCobrarPage> {
             ),
             const SizedBox(height: 20),
             // Tabla de clientes
-            Padding(
-              padding: const EdgeInsets.only(left: 24),
-              child: Text('Detalle por Cliente', style: AppTheme.h2(t)),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                child: _tablaClientes(t, prov),
+            if (!isMobile)
+              Padding(
+                padding: const EdgeInsets.only(left: 24),
+                child: Text('Detalle por Cliente', style: AppTheme.h2(t)),
               ),
+            if (!isMobile) const SizedBox(height: 10),
+            Expanded(
+              child: isMobile
+                  ? _buildMobileCartera(t, prov)
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                      child: _tablaClientes(t, prov),
+                    ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  // ─── Mobile cartera list ─────────────────────────────────────────
+  Widget _buildMobileCartera(AppThemeData t, CobroProvider prov) {
+    if (prov.cartera.isEmpty) {
+      return Center(
+        child: Text('Sin saldos pendientes',
+            style: TextStyle(color: t.textSecondary)),
+      );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 4, bottom: 24),
+      itemCount: prov.cartera.length,
+      itemBuilder: (_, i) {
+        final c = prov.cartera[i];
+        return MobileInfoCard(
+          t: t,
+          title: c.razonSocial,
+          badge: _semaforo(t, c.semaforo),
+          fields: [
+            ('Saldo Total', moneyFormat(c.saldoTotal)),
+            ('Por Vencer', moneyFormat(c.porVencer)),
+            ('Total Vencido', moneyFormat(c.totalVencido)),
+            ('< 30 días', moneyFormat(c.vencidoMenos30)),
+            ('30-60 días', moneyFormat(c.vencido3060)),
+            ('60-90 días', moneyFormat(c.vencido6090)),
+            ('> 90 días', moneyFormat(c.vencidoMas90)),
+          ],
+        );
+      },
     );
   }
 

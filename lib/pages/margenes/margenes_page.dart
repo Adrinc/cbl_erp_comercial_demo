@@ -5,8 +5,7 @@ import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/theme/theme.dart';
-import 'package:nethive_neo/functions/money_format.dart';
-
+import 'package:nethive_neo/functions/money_format.dart';import 'package:nethive_neo/widgets/mobile_list_card.dart';
 class MargenesPage extends StatefulWidget {
   const MargenesPage({super.key});
   @override
@@ -15,6 +14,8 @@ class MargenesPage extends StatefulWidget {
 
 class _MargenesPageState extends State<MargenesPage> {
   bool _sortAsc = false; // ordenar por margen % descendente por defecto
+  bool _openCategoria = false;
+  bool _openProductos = false;
 
   List<Producto> get _productosOrdenados {
     final lista = List<Producto>.from(MockData.productos);
@@ -50,6 +51,7 @@ class _MargenesPageState extends State<MargenesPage> {
   @override
   Widget build(BuildContext context) {
     final t = AppTheme.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width <= 768;
     return ColoredBox(
       color: t.background,
       child: SingleChildScrollView(
@@ -59,34 +61,163 @@ class _MargenesPageState extends State<MargenesPage> {
           children: [
             Text('Márgenes', style: AppTheme.h1(t)),
             const SizedBox(height: 20),
-            // ── Fila: Top 15 barras + Línea margen mensual ──────────────────
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                    flex: 3,
-                    child: _chartCard(t, 'Top Productos por Margen Bruto (\$)',
-                        _barTop15(t), 280)),
-                const SizedBox(width: 16),
-                Expanded(
-                    flex: 2,
-                    child: _chartCard(
-                        t,
-                        'Evolución Margen % — últimos 12 meses',
-                        _lineaMargen(t),
-                        280)),
-              ],
-            ),
+            // ── Gráficas ─────────────────────────────────────────────────────
+            if (isMobile)
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _chartCard(t, 'Top Productos por Margen Bruto (\$)',
+                    _barTop15(t), 220),
+                const SizedBox(height: 12),
+                _chartCard(t, 'Evolución Margen % — últimos 12 meses',
+                    _lineaMargen(t), 200),
+              ])
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                      flex: 3,
+                      child: _chartCard(
+                          t, 'Top Productos por Margen Bruto (\$)',
+                          _barTop15(t), 280)),
+                  const SizedBox(width: 16),
+                  Expanded(
+                      flex: 2,
+                      child: _chartCard(
+                          t,
+                          'Evolución Margen % — últimos 12 meses',
+                          _lineaMargen(t),
+                          280)),
+                ],
+              ),
             const SizedBox(height: 16),
-            // ── Tabla margen por categoría ────────────────────────────────────
-            _tablaCategoria(t),
+            // ── Margen por categoría ──────────────────────────────────────────
+            if (isMobile)
+              _mobileCollapsible(
+                t,
+                'Margen Promedio por Categoría',
+                _openCategoria,
+                () => setState(() => _openCategoria = !_openCategoria),
+                _mobileCategoriaCards(t),
+              )
+            else
+              _tablaCategoria(t),
             const SizedBox(height: 16),
-            // ── Tabla detalle productos ───────────────────────────────────────
-            _tablaProductos(t),
+            // ── Detalle productos ─────────────────────────────────────────────
+            if (isMobile)
+              _mobileCollapsible(
+                t,
+                'Detalle por Producto',
+                _openProductos,
+                () => setState(() => _openProductos = !_openProductos),
+                _mobileProductosCards(t),
+              )
+            else
+              _tablaProductos(t),
           ],
         ),
       ),
     );
+  }
+
+  // ── Collapsible mobile ────────────────────────────────────────────────────
+  Widget _mobileCollapsible(AppThemeData t, String title, bool open,
+      VoidCallback onToggle, List<Widget> cards) {
+    return Container(
+      decoration: AppTheme.cardDecoration(t),
+      child: Column(children: [
+        InkWell(
+          onTap: onToggle,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(children: [
+              Expanded(child: Text(title, style: AppTheme.h2(t))),
+              AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: const Duration(milliseconds: 250),
+                child: Icon(Icons.keyboard_arrow_down, color: t.textSecondary),
+              ),
+            ]),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeInOut,
+          child: open
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Divider(height: 1, color: t.border),
+                    ...cards,
+                    const SizedBox(height: 8),
+                  ],
+                )
+              : const SizedBox.shrink(),
+        ),
+      ]),
+    );
+  }
+
+  // ── Mobile: tarjetas por categoría ───────────────────────────────────────
+  List<Widget> _mobileCategoriaCards(AppThemeData t) {
+    return _margenCategoria.map((d) {
+      final avg = (d['avg'] as double);
+      final n = (d['n'] as int);
+      final color = avg >= 30 ? t.success : avg >= 15 ? t.warning : t.error;
+      final nivel = avg >= 30 ? 'Bueno' : avg >= 15 ? 'Aceptable' : 'Bajo';
+      return MobileInfoCard(
+        t: t,
+        title: d['cat'] as String,
+        subtitle: '$n productos activos',
+        badge: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: color.withValues(alpha: 0.35)),
+          ),
+          child: Text('${avg.toStringAsFixed(1)} %  —  $nivel',
+              style: TextStyle(
+                  color: color, fontWeight: FontWeight.w600, fontSize: 11)),
+        ),
+        fields: [
+          ('Margen promedio', '${avg.toStringAsFixed(1)} %'),
+          ('SKUs activos', '$n productos'),
+          ('Nivel', nivel),
+        ],
+      );
+    }).toList();
+  }
+
+  // ── Mobile: tarjetas por producto ─────────────────────────────────────────
+  List<Widget> _mobileProductosCards(AppThemeData t) {
+    return _productosOrdenados.map((p) {
+      final margenPeso = p.precioLista - p.costo;
+      final color =
+          p.margenPct >= 30 ? t.success : p.margenPct >= 15 ? t.warning : t.error;
+      return MobileInfoCard(
+        t: t,
+        title: p.clave,
+        subtitle: p.descripcion,
+        badge: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: color.withValues(alpha: 0.35)),
+          ),
+          child: Text('${p.margenPct.toStringAsFixed(1)} %',
+              style: TextStyle(
+                  color: color, fontWeight: FontWeight.w700, fontSize: 11)),
+        ),
+        fields: [
+          ('Precio Lista', moneyFormat(p.precioLista)),
+          ('Costo', moneyFormat(p.costo)),
+          ('Margen \$', moneyFormat(margenPeso)),
+          ('Estatus', p.estatus),
+        ],
+      );
+    }).toList();
   }
 
   Widget _chartCard(AppThemeData t, String title, Widget chart, double h) =>

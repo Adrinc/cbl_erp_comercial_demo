@@ -80,28 +80,26 @@ class _ClientesPageState extends State<ClientesPage> {
           // ── KPI chips de segmento ─────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 8,
               children: [
                 _segChip(t, 'Total', '$_totalClientes', t.info)
                     .animate()
                     .fadeIn(duration: 350.ms)
                     .slideY(begin: 0.12, end: 0, duration: 300.ms),
-                const SizedBox(width: 10),
                 _segChip(t, 'Seg. A', '$_segA', t.success)
                     .animate(delay: 60.ms)
                     .fadeIn(duration: 350.ms)
                     .slideY(begin: 0.12, end: 0, duration: 300.ms),
-                const SizedBox(width: 10),
                 _segChip(t, 'Seg. B', '$_segB', t.warning)
                     .animate(delay: 120.ms)
                     .fadeIn(duration: 350.ms)
                     .slideY(begin: 0.12, end: 0, duration: 300.ms),
-                const SizedBox(width: 10),
                 _segChip(t, 'Seg. C', '$_segC', t.neutral)
                     .animate(delay: 180.ms)
                     .fadeIn(duration: 350.ms)
                     .slideY(begin: 0.12, end: 0, duration: 300.ms),
-                const SizedBox(width: 10),
                 _segChip(t, 'Activos', '$_activos', t.success)
                     .animate(delay: 240.ms)
                     .fadeIn(duration: 350.ms)

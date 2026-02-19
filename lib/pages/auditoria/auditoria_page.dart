@@ -237,30 +237,42 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
           // ── Header ────────────────────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-            child: Row(children: [
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+            child: isMobile
+                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Auditoría del Sistema', style: AppTheme.h1(t)),
                     const SizedBox(height: 2),
                     Text(
                         '${data.length} eventos${data.length != MockData.auditoria.length ? ' (filtrados de ${MockData.auditoria.length})' : ''}',
-                        style:
-                            AppTheme.label(t).copyWith(color: t.textSecondary)),
-                  ])),
-              // KPI chips de acciones
-              Wrap(spacing: 8, children: [
-                _accionKpiChip(t, 'Crear', 'crear', cuentas['crear'] ?? 0),
-                _accionKpiChip(t, 'Editar', 'editar', cuentas['editar'] ?? 0),
-                _accionKpiChip(
-                    t, 'Eliminar', 'eliminar', cuentas['eliminar'] ?? 0),
-                _accionKpiChip(
-                    t, 'Aprobar', 'aprobar', cuentas['aprobar'] ?? 0),
-                _accionKpiChip(
-                    t, 'Cancelar', 'cancelar', cuentas['cancelar'] ?? 0),
-              ]),
-            ]),
+                        style: AppTheme.label(t).copyWith(color: t.textSecondary)),
+                    const SizedBox(height: 10),
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      _accionKpiChip(t, 'Crear', 'crear', cuentas['crear'] ?? 0),
+                      _accionKpiChip(t, 'Editar', 'editar', cuentas['editar'] ?? 0),
+                      _accionKpiChip(t, 'Eliminar', 'eliminar', cuentas['eliminar'] ?? 0),
+                      _accionKpiChip(t, 'Aprobar', 'aprobar', cuentas['aprobar'] ?? 0),
+                      _accionKpiChip(t, 'Cancelar', 'cancelar', cuentas['cancelar'] ?? 0),
+                    ]),
+                  ])
+                : Row(children: [
+                    Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text('Auditoría del Sistema', style: AppTheme.h1(t)),
+                          const SizedBox(height: 2),
+                          Text(
+                              '${data.length} eventos${data.length != MockData.auditoria.length ? ' (filtrados de ${MockData.auditoria.length})' : ''}',
+                              style: AppTheme.label(t).copyWith(color: t.textSecondary)),
+                        ])),
+                    // KPI chips de acciones
+                    Wrap(spacing: 8, children: [
+                      _accionKpiChip(t, 'Crear', 'crear', cuentas['crear'] ?? 0),
+                      _accionKpiChip(t, 'Editar', 'editar', cuentas['editar'] ?? 0),
+                      _accionKpiChip(t, 'Eliminar', 'eliminar', cuentas['eliminar'] ?? 0),
+                      _accionKpiChip(t, 'Aprobar', 'aprobar', cuentas['aprobar'] ?? 0),
+                      _accionKpiChip(t, 'Cancelar', 'cancelar', cuentas['cancelar'] ?? 0),
+                    ]),
+                  ]),
           ),
           const SizedBox(height: 14),
 
