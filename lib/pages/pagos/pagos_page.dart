@@ -144,6 +144,8 @@ class _PagosPageState extends State<PagosPage> {
         final cliente = MockData.clienteById(p.clienteId);
         return MobileInfoCard(
           t: t,
+          imageWidget: companyCircle(
+              nombre: cliente?.razonSocial ?? p.clienteId, size: 32),
           title: p.id,
           subtitle: cliente?.razonSocial ?? p.clienteId,
           fields: [

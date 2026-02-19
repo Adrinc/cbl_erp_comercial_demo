@@ -154,6 +154,8 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
         final vendedor = MockData.vendedorById(c.vendedorId);
         return MobileInfoCard(
           t: t,
+          imageWidget: companyCircle(
+              nombre: cliente?.razonSocial ?? c.clienteId, size: 32),
           title: c.id,
           subtitle: cliente?.razonSocial ?? c.clienteId,
           badge: _badge(c.estatus, t),

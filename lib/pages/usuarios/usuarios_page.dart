@@ -496,6 +496,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
         final u = _usuarios[i];
         return MobileInfoCard(
           t: t,
+          imageWidget: avatarCircle(nombre: u.nombre, size: 32),
           title: u.nombre,
           subtitle: u.email,
           badge: _rolBadge(u.rol, t),

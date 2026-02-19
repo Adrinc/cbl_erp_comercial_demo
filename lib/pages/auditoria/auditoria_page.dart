@@ -592,6 +592,7 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
         final e = lista[i];
         return MobileInfoCard(
           t: t,
+          imageWidget: avatarCircle(nombre: e.usuario, size: 32),
           title: e.descripcion,
           subtitle: _dtFmt.format(e.timestamp),
           badge: _accionBadge(e.accion, t),

@@ -137,6 +137,8 @@ class _FacturasPageState extends State<FacturasPage> {
         final cliente = MockData.clienteById(f.clienteId);
         return MobileInfoCard(
           t: t,
+          imageWidget: companyCircle(
+              nombre: cliente?.razonSocial ?? f.clienteId, size: 32),
           title: f.id,
           subtitle: cliente?.razonSocial ?? f.clienteId,
           badge: _badge(f.estatus, t),

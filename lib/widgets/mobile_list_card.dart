@@ -22,6 +22,7 @@ class MobileInfoCard extends StatelessWidget {
     this.badge,
     this.badge2,
     this.onTap,
+    this.imageWidget,
   });
 
   final AppThemeData t;
@@ -44,6 +45,9 @@ class MobileInfoCard extends StatelessWidget {
   /// Callback opcional al tocar la card
   final VoidCallback? onTap;
 
+  /// Widget de imagen opcional (companyCircle / avatarCircle) mostrado junto al título.
+  final Widget? imageWidget;
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -52,13 +56,13 @@ class MobileInfoCard extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
         decoration: BoxDecoration(
           color: t.surface,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: t.border),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -67,10 +71,14 @@ class MobileInfoCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Fila título + badges ─────────────────────────────────────
+              // ── Fila imagen + título + badges ──────────────────────────────
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  if (imageWidget != null) ...[
+                    imageWidget!,
+                    const SizedBox(width: 9)
+                  ],
                   Expanded(
                     child: Text(
                       title,
@@ -82,7 +90,7 @@ class MobileInfoCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (badge != null) badge!,
+                  if (badge != null) ...[const SizedBox(width: 4), badge!],
                   if (badge2 != null) ...[const SizedBox(width: 6), badge2!],
                 ],
               ),

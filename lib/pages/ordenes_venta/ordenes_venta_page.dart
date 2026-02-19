@@ -148,6 +148,8 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
         final vendedor = MockData.vendedorById(o.vendedorId);
         return MobileInfoCard(
           t: t,
+          imageWidget: companyCircle(
+              nombre: cliente?.razonSocial ?? o.clienteId, size: 32),
           title: o.id,
           subtitle: cliente?.razonSocial ?? o.clienteId,
           badge: _badge(o.estatus, t),

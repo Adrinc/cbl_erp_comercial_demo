@@ -149,7 +149,7 @@ class _SidebarLogo extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  'ERP Comercial',
+                  'ERP Comercial (DEMO)',
                   style: TextStyle(
                     color: Colors.white.withAlpha(120),
                     fontSize: 10.5,
@@ -328,16 +328,22 @@ class _ExitButtonState extends State<_ExitButton> {
         child: GestureDetector(
           onTap: () async {
             final uri = Uri.parse(exitUrl);
-            if (await canLaunchUrl(uri)) await launchUrl(uri);
+            if (await canLaunchUrl(uri)) {
+              await launchUrl(uri, webOnlyWindowName: '_self');
+            }
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 130),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
-              color: _hovered ? Colors.white.withAlpha(12) : Colors.transparent,
+              color: _hovered
+                  ? const Color(0xFF8B1A1A).withAlpha(80)
+                  : Colors.white.withAlpha(12),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: Colors.white.withAlpha(_hovered ? 40 : 18),
+                color: _hovered
+                    ? const Color(0xFFEF5350).withAlpha(160)
+                    : Colors.white.withAlpha(65),
               ),
             ),
             child: Row(
@@ -345,13 +351,17 @@ class _ExitButtonState extends State<_ExitButton> {
                 Icon(
                   Icons.logout_rounded,
                   size: 16,
-                  color: Colors.white.withAlpha(_hovered ? 210 : 110),
+                  color: _hovered
+                      ? const Color(0xFFEF9A9A)
+                      : Colors.white.withAlpha(190),
                 ),
                 const SizedBox(width: 10),
                 Text(
                   'Salir de la Demo',
                   style: TextStyle(
-                    color: Colors.white.withAlpha(_hovered ? 210 : 110),
+                    color: _hovered
+                        ? const Color(0xFFEF9A9A)
+                        : Colors.white.withAlpha(190),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                   ),

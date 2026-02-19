@@ -111,6 +111,8 @@ class _NotasCreditoPageState extends State<NotasCreditoPage> {
         };
         return MobileInfoCard(
           t: t,
+          imageWidget: companyCircle(
+              nombre: cliente?.razonSocial ?? nc.clienteId, size: 32),
           title: nc.id,
           subtitle: cliente?.razonSocial ?? nc.clienteId,
           badge: _badge(nc.estatus, t),

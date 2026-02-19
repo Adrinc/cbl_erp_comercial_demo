@@ -144,6 +144,8 @@ class _EnviosPageState extends State<EnviosPage> {
         final cliente = MockData.clienteById(e.clienteId);
         return MobileInfoCard(
           t: t,
+          imageWidget: companyCircle(
+              nombre: cliente?.razonSocial ?? e.clienteId, size: 32),
           title: e.id,
           subtitle: cliente?.razonSocial ?? e.clienteId,
           badge: _badge(e.estatus, t),

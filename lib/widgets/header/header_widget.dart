@@ -62,7 +62,7 @@ class HeaderWidget extends StatelessWidget {
     final currentRoute = provider.currentRoute;
     final isDark = provider.isDark;
 
-    final pageTitle = _routeTitles[currentRoute] ?? 'ERP Comercial';
+    final pageTitle = _routeTitles[currentRoute] ?? 'ERP Comercial (DEMO)';
     final moduleLabel = _routeModules[currentRoute] ?? '';
 
     // Fecha en español
@@ -208,20 +208,29 @@ class _UserAvatarState extends State<_UserAvatar> {
     final t = AppTheme.of(context);
     return Row(
       children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: t.primary,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Center(
-            child: Text(
-              'GM',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.asset(
+            'assets/images/avatares/valeria.png',
+            width: 36,
+            height: 36,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: t.primary,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Center(
+                child: Text(
+                  'VR',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
           ),
@@ -232,7 +241,7 @@ class _UserAvatarState extends State<_UserAvatar> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Gloria Martínez',
+              'Valeria Ríos',
               style: AppTheme.label(t).copyWith(fontWeight: FontWeight.w600),
             ),
             Text(

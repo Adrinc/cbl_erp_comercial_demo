@@ -145,7 +145,7 @@ class _KpiGrid extends StatelessWidget {
         crossAxisCount: cols,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: wide ? 2.3 : 1.5,
+        childAspectRatio: wide ? 2.9 : 1.6,
       ),
       itemCount: items.length,
       itemBuilder: (_, i) => _KpiCard(data: items[i], t: t)
@@ -263,7 +263,7 @@ class _LineChartCard extends StatelessWidget {
     return _ChartContainer(
       t: t,
       title: 'Ventas vs Cobrado — últimos 12 meses',
-      height: 280,
+      height: 340,
       child: SfCartesianChart(
         backgroundColor: Colors.transparent,
         plotAreaBorderWidth: 0,
@@ -371,7 +371,7 @@ class _DonutCard extends StatelessWidget {
     return _ChartContainer(
       t: t,
       title: 'Facturas por estatus',
-      height: 280,
+      height: 310,
       child: SfCircularChart(
         backgroundColor: Colors.transparent,
         legend: const Legend(
@@ -420,7 +420,7 @@ class _VendedoresBar extends StatelessWidget {
     return _ChartContainer(
       t: t,
       title: 'Ventas por vendedor — febrero 2026',
-      height: 260,
+      height: 320,
       child: SfCartesianChart(
         backgroundColor: Colors.transparent,
         plotAreaBorderWidth: 0,
