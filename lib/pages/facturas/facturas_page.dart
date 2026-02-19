@@ -1,5 +1,6 @@
 ﻿// lib/pages/facturas/facturas_page.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 import 'package:nethive_neo/providers/providers.dart';
@@ -45,13 +46,16 @@ class _FacturasPageState extends State<FacturasPage> {
                 child: Row(
                   children: [
                     _kpiCard(t, 'Total Facturado', prov.totalFacturado,
-                        t.info, Icons.receipt_long_outlined),
+                        t.info, Icons.receipt_long_outlined)
+                        .animate().fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
                     const SizedBox(width: 12),
                     _kpiCard(t, 'Total Cobrado', prov.totalCobrado,
-                        t.success, Icons.check_circle_outline),
+                        t.success, Icons.check_circle_outline)
+                        .animate(delay: 80.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
                     const SizedBox(width: 12),
                     _kpiCard(t, 'Saldo Pendiente', prov.totalSaldoPendiente,
-                        t.error, Icons.warning_amber_outlined),
+                        t.error, Icons.warning_amber_outlined)
+                        .animate(delay: 160.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
                   ],
                 ),
               ),

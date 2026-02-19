@@ -1,5 +1,6 @@
 ﻿// lib/pages/dashboard/dashboard_page.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
@@ -147,7 +148,10 @@ class _KpiGrid extends StatelessWidget {
         childAspectRatio: wide ? 2.3 : 1.5,
       ),
       itemCount: items.length,
-      itemBuilder: (_, i) => _KpiCard(data: items[i], t: t),
+      itemBuilder: (_, i) => _KpiCard(data: items[i], t: t)
+          .animate(delay: Duration(milliseconds: i * 80))
+          .fadeIn(duration: 400.ms, curve: Curves.easeOut)
+          .slideY(begin: 0.15, end: 0, duration: 350.ms, curve: Curves.easeOut),
     );
   }
 }

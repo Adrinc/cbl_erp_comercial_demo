@@ -1,5 +1,6 @@
 ﻿// lib/pages/inventario/inventario_page.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 import 'package:nethive_neo/providers/providers.dart';
@@ -40,14 +41,17 @@ class _InventarioPageState extends State<InventarioPage> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Row(children: [
                 _kpi(t, 'Total SKUs', '${prov.totalSKUs}', t.info,
-                    Icons.inventory_2_outlined),
+                    Icons.inventory_2_outlined)
+                    .animate().fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
                 const SizedBox(width: 12),
                 _kpi(t, 'Valor Inventario (costo)', moneyFormat(prov.valorInventario),
-                    t.indigo, Icons.account_balance_outlined),
+                    t.indigo, Icons.account_balance_outlined)
+                    .animate(delay: 80.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
                 const SizedBox(width: 12),
                 _kpi(t, 'Productos Bajo Stock', '${prov.productosBajoStock}',
                     prov.productosBajoStock > 0 ? t.error : t.success,
-                    Icons.warning_amber_outlined),
+                    Icons.warning_amber_outlined)
+                    .animate(delay: 160.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
               ]),
             ),
             const SizedBox(height: 14),

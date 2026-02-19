@@ -197,29 +197,88 @@ class MockData {
     Envio(id: 'ENV-2026-0008', ordenVentaId: 'OV-2026-0003', clienteId: 'CLI09', fechaEnvio: DateTime(2026, 1, 17), fechaEntrega: DateTime(2026, 1, 17), transportista: 'dhl', guia: 'DHL-9874561230', estatus: 'incidencia', destinatario: 'Lic. Carmen Espinosa', direccion: 'Almacén auxiliar Mérida Norte'),
   ];
 
-  // ─── Eventos de Auditoría ────────────────────────────────────────────────────
-  static final List<EventoAuditoria> auditoria = [
-    EventoAuditoria(id: 'AUD-001', timestamp: DateTime(2026, 2, 18, 9, 15, 32), usuario: 'Gloria Martínez', modulo: 'cotizaciones', accion: 'crear', descripcion: 'Nueva cotización COT-2026-0015 para Empresas del Centro', referencia: 'COT-2026-0015', ip: '192.168.1.45'),
-    EventoAuditoria(id: 'AUD-002', timestamp: DateTime(2026, 2, 18, 9, 28, 11), usuario: 'Carlos Mendoza', modulo: 'cotizaciones', accion: 'editar', descripcion: 'Cotización COT-2026-0013 actualizada con nuevas condiciones de pago', referencia: 'COT-2026-0013', ip: '192.168.1.22'),
-    EventoAuditoria(id: 'AUD-003', timestamp: DateTime(2026, 2, 17, 14, 45, 55), usuario: 'Andrés Ruiz', modulo: 'clientes', accion: 'crear', descripcion: 'Cliente CLI22 Servicio de Mantenimiento Industrial dado de alta', referencia: 'CLI22', ip: '192.168.1.38'),
-    EventoAuditoria(id: 'AUD-004', timestamp: DateTime(2026, 2, 17, 11, 10, 22), usuario: 'María García', modulo: 'ordenes_venta', accion: 'crear', descripcion: 'Orden de venta OV-2026-0009 generada para Inmobiliaria Cumbres', referencia: 'OV-2026-0009', ip: '192.168.1.31'),
-    EventoAuditoria(id: 'AUD-005', timestamp: DateTime(2026, 2, 17, 10, 30, 44), usuario: 'admin', modulo: 'facturas', accion: 'cancelar', descripcion: 'Factura FAC-2025-0096 cancelada por solicitud del cliente', referencia: 'FAC-2025-0096', ip: '192.168.1.10'),
-    EventoAuditoria(id: 'AUD-006', timestamp: DateTime(2026, 2, 15, 16, 22, 18), usuario: 'Patricia Vega', modulo: 'cotizaciones', accion: 'aprobar', descripcion: 'Cotización COT-2026-0012 aprobada por el cliente', referencia: 'COT-2026-0012', ip: '192.168.1.29'),
-    EventoAuditoria(id: 'AUD-007', timestamp: DateTime(2026, 2, 15, 9, 5, 33), usuario: 'admin', modulo: 'usuarios', accion: 'crear', descripcion: 'Usuario USR008 Lic. Sofía Contreras creada con rol finanzas', referencia: 'USR008', ip: '192.168.1.10'),
-    EventoAuditoria(id: 'AUD-008', timestamp: DateTime(2026, 2, 14, 15, 48, 27), usuario: 'Gloria Martínez', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0006 registrado: anticipo CLI14 por \$100,000', referencia: 'PAG-2026-0006', ip: '192.168.1.45'),
-    EventoAuditoria(id: 'AUD-009', timestamp: DateTime(2026, 2, 14, 11, 33, 51), usuario: 'Luis Hernández', modulo: 'ordenes_venta', accion: 'cancelar', descripcion: 'OV-2026-0010 cancelada, recorte presupuestal Hospital Regional Sur', referencia: 'OV-2026-0010', ip: '192.168.1.27'),
-    EventoAuditoria(id: 'AUD-010', timestamp: DateTime(2026, 2, 12, 10, 15, 8), usuario: 'Andrés Ruiz', modulo: 'notas_credito', accion: 'crear', descripcion: 'Nota de crédito NC-2026-0004 generada por descuento retroactivo', referencia: 'NC-2026-0004', ip: '192.168.1.38'),
-    EventoAuditoria(id: 'AUD-011', timestamp: DateTime(2026, 2, 12, 8, 58, 42), usuario: 'Gloria Martínez', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0004 registrado: FAC-2026-0006 liquidada', referencia: 'PAG-2026-0004', ip: '192.168.1.45'),
-    EventoAuditoria(id: 'AUD-012', timestamp: DateTime(2026, 2, 10, 17, 20, 15), usuario: 'Gloria Martínez', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0001 registrado: FAC-2026-0001 liquidada completamente', referencia: 'PAG-2026-0001', ip: '192.168.1.45'),
-    EventoAuditoria(id: 'AUD-013', timestamp: DateTime(2026, 2, 8, 14, 11, 30), usuario: 'Carlos Mendoza', modulo: 'cotizaciones', accion: 'crear', descripcion: 'Borrador COT-2026-0013 iniciado para Grupo Industrial Laguna', referencia: 'COT-2026-0013', ip: '192.168.1.22'),
-    EventoAuditoria(id: 'AUD-014', timestamp: DateTime(2026, 2, 8, 9, 40, 55), usuario: 'Gloria Martínez', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0002 registrado: FAC-2026-0002 liquidada', referencia: 'PAG-2026-0002', ip: '192.168.1.45'),
-    EventoAuditoria(id: 'AUD-015', timestamp: DateTime(2026, 2, 7, 12, 5, 22), usuario: 'Roberto Pérez', modulo: 'ordenes_venta', accion: 'crear', descripcion: 'OV-2026-0008 generada desde cotización aprobada COT-2026-0012', referencia: 'OV-2026-0008', ip: '192.168.1.35'),
-    EventoAuditoria(id: 'AUD-016', timestamp: DateTime(2026, 2, 6, 11, 18, 40), usuario: 'María García', modulo: 'ordenes_venta', accion: 'crear', descripcion: 'OV-2026-0008 autorizada, programada para entrega 25-Feb-2026', referencia: 'OV-2026-0008', ip: '192.168.1.31'),
-    EventoAuditoria(id: 'AUD-017', timestamp: DateTime(2026, 2, 5, 16, 35, 10), usuario: 'Luis Hernández', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0003 registrado: abono 50% FAC-2026-0003', referencia: 'PAG-2026-0003', ip: '192.168.1.27'),
-    EventoAuditoria(id: 'AUD-018', timestamp: DateTime(2026, 2, 3, 10, 22, 17), usuario: 'Luis Hernández', modulo: 'notas_credito', accion: 'crear', descripcion: 'Nota de crédito NC-2026-0002 generada: descuento por volumen CLI09', referencia: 'NC-2026-0002', ip: '192.168.1.27'),
-    EventoAuditoria(id: 'AUD-019', timestamp: DateTime(2026, 2, 1, 9, 45, 5), usuario: 'Gloria Martínez', modulo: 'envios', accion: 'crear', descripcion: 'Envío ENV-2026-0006 registrado: entrega exitosa Parque Industrial Silao', referencia: 'ENV-2026-0006', ip: '192.168.1.45'),
-    EventoAuditoria(id: 'AUD-020', timestamp: DateTime(2026, 1, 29, 15, 30, 28), usuario: 'Carlos Mendoza', modulo: 'facturas', accion: 'crear', descripcion: 'Factura FAC-2026-0007 emitida a CFE Suministro Básico Norte', referencia: 'FAC-2026-0007', ip: '192.168.1.22'),
-  ];
+  // ─── Eventos de Auditoría (150 eventos generados) ────────────────────────────
+  static final List<EventoAuditoria> auditoria = _generarAuditoria();
+
+  static List<EventoAuditoria> _generarAuditoria() {
+    // 20 eventos reales detallados
+    final base = [
+      EventoAuditoria(id: 'AUD-001', timestamp: DateTime(2026, 2, 18, 9, 15, 32), usuario: 'Gloria Martínez', modulo: 'cotizaciones', accion: 'crear', descripcion: 'Nueva cotización COT-2026-0015 para Empresas del Centro', referencia: 'COT-2026-0015', ip: '192.168.1.45'),
+      EventoAuditoria(id: 'AUD-002', timestamp: DateTime(2026, 2, 18, 9, 28, 11), usuario: 'Carlos Mendoza', modulo: 'cotizaciones', accion: 'editar', descripcion: 'Cotización COT-2026-0013 actualizada con nuevas condiciones de pago', referencia: 'COT-2026-0013', ip: '192.168.1.22'),
+      EventoAuditoria(id: 'AUD-003', timestamp: DateTime(2026, 2, 17, 14, 45, 55), usuario: 'Andrés Ruiz', modulo: 'clientes', accion: 'crear', descripcion: 'Cliente CLI22 Servicio de Mantenimiento Industrial dado de alta', referencia: 'CLI22', ip: '192.168.1.38'),
+      EventoAuditoria(id: 'AUD-004', timestamp: DateTime(2026, 2, 17, 11, 10, 22), usuario: 'María García', modulo: 'ordenes_venta', accion: 'crear', descripcion: 'Orden de venta OV-2026-0009 generada para Inmobiliaria Cumbres', referencia: 'OV-2026-0009', ip: '192.168.1.31'),
+      EventoAuditoria(id: 'AUD-005', timestamp: DateTime(2026, 2, 17, 10, 30, 44), usuario: 'admin', modulo: 'facturas', accion: 'cancelar', descripcion: 'Factura FAC-2025-0096 cancelada por solicitud del cliente', referencia: 'FAC-2025-0096', ip: '192.168.1.10'),
+      EventoAuditoria(id: 'AUD-006', timestamp: DateTime(2026, 2, 15, 16, 22, 18), usuario: 'Patricia Vega', modulo: 'cotizaciones', accion: 'aprobar', descripcion: 'Cotización COT-2026-0012 aprobada por el cliente', referencia: 'COT-2026-0012', ip: '192.168.1.29'),
+      EventoAuditoria(id: 'AUD-007', timestamp: DateTime(2026, 2, 15, 9, 5, 33), usuario: 'admin', modulo: 'usuarios', accion: 'crear', descripcion: 'Usuario USR008 Lic. Sofía Contreras creado con rol finanzas', referencia: 'USR008', ip: '192.168.1.10'),
+      EventoAuditoria(id: 'AUD-008', timestamp: DateTime(2026, 2, 14, 15, 48, 27), usuario: 'Gloria Martínez', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0006 registrado: anticipo CLI14 por \$100,000', referencia: 'PAG-2026-0006', ip: '192.168.1.45'),
+      EventoAuditoria(id: 'AUD-009', timestamp: DateTime(2026, 2, 14, 11, 33, 51), usuario: 'Luis Hernández', modulo: 'ordenes_venta', accion: 'cancelar', descripcion: 'OV-2026-0010 cancelada, recorte presupuestal Hospital Regional Sur', referencia: 'OV-2026-0010', ip: '192.168.1.27'),
+      EventoAuditoria(id: 'AUD-010', timestamp: DateTime(2026, 2, 12, 10, 15, 8), usuario: 'Andrés Ruiz', modulo: 'notas_credito', accion: 'crear', descripcion: 'Nota de crédito NC-2026-0004 generada por descuento retroactivo', referencia: 'NC-2026-0004', ip: '192.168.1.38'),
+      EventoAuditoria(id: 'AUD-011', timestamp: DateTime(2026, 2, 12, 8, 58, 42), usuario: 'Gloria Martínez', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0004 registrado: FAC-2026-0006 liquidada', referencia: 'PAG-2026-0004', ip: '192.168.1.45'),
+      EventoAuditoria(id: 'AUD-012', timestamp: DateTime(2026, 2, 10, 17, 20, 15), usuario: 'Gloria Martínez', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0001 registrado: FAC-2026-0001 liquidada completamente', referencia: 'PAG-2026-0001', ip: '192.168.1.45'),
+      EventoAuditoria(id: 'AUD-013', timestamp: DateTime(2026, 2, 8, 14, 11, 30), usuario: 'Carlos Mendoza', modulo: 'cotizaciones', accion: 'crear', descripcion: 'Borrador COT-2026-0013 iniciado para Grupo Industrial Laguna', referencia: 'COT-2026-0013', ip: '192.168.1.22'),
+      EventoAuditoria(id: 'AUD-014', timestamp: DateTime(2026, 2, 8, 9, 40, 55), usuario: 'Gloria Martínez', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0002 registrado: FAC-2026-0002 liquidada', referencia: 'PAG-2026-0002', ip: '192.168.1.45'),
+      EventoAuditoria(id: 'AUD-015', timestamp: DateTime(2026, 2, 7, 12, 5, 22), usuario: 'Roberto Pérez', modulo: 'ordenes_venta', accion: 'crear', descripcion: 'OV-2026-0008 generada desde cotización aprobada COT-2026-0012', referencia: 'OV-2026-0008', ip: '192.168.1.35'),
+      EventoAuditoria(id: 'AUD-016', timestamp: DateTime(2026, 2, 6, 11, 18, 40), usuario: 'María García', modulo: 'ordenes_venta', accion: 'crear', descripcion: 'OV-2026-0008 autorizada, programada para entrega 25-Feb-2026', referencia: 'OV-2026-0008', ip: '192.168.1.31'),
+      EventoAuditoria(id: 'AUD-017', timestamp: DateTime(2026, 2, 5, 16, 35, 10), usuario: 'Luis Hernández', modulo: 'pagos', accion: 'crear', descripcion: 'Pago PAG-2026-0003 registrado: abono 50% FAC-2026-0003', referencia: 'PAG-2026-0003', ip: '192.168.1.27'),
+      EventoAuditoria(id: 'AUD-018', timestamp: DateTime(2026, 2, 3, 10, 22, 17), usuario: 'Luis Hernández', modulo: 'notas_credito', accion: 'crear', descripcion: 'Nota de crédito NC-2026-0002 generada: descuento por volumen CLI09', referencia: 'NC-2026-0002', ip: '192.168.1.27'),
+      EventoAuditoria(id: 'AUD-019', timestamp: DateTime(2026, 2, 1, 9, 45, 5), usuario: 'Gloria Martínez', modulo: 'envios', accion: 'crear', descripcion: 'Envío ENV-2026-0006 registrado: entrega exitosa Parque Industrial Silao', referencia: 'ENV-2026-0006', ip: '192.168.1.45'),
+      EventoAuditoria(id: 'AUD-020', timestamp: DateTime(2026, 1, 29, 15, 30, 28), usuario: 'Carlos Mendoza', modulo: 'facturas', accion: 'crear', descripcion: 'Factura FAC-2026-0007 emitida a CFE Suministro Básico Norte', referencia: 'FAC-2026-0007', ip: '192.168.1.22'),
+    ];
+
+    // Templates para generar eventos adicionales hasta 150
+    final usuarios2 = ['Carlos Mendoza', 'Gloria Martínez', 'María García', 'Roberto Pérez', 'Andrés Ruiz', 'Patricia Vega', 'Luis Hernández', 'admin'];
+    final ips    = ['192.168.1.10', '192.168.1.22', '192.168.1.27', '192.168.1.29', '192.168.1.31', '192.168.1.35', '192.168.1.38', '192.168.1.45'];
+    final plantillas = <Map<String, String>>[
+      {'modulo': 'cotizaciones', 'accion': 'crear',    'tpl': 'Cotización COT-2026-{n} generada para cliente'},
+      {'modulo': 'cotizaciones', 'accion': 'editar',   'tpl': 'Cotización COT-2026-{n} modificada: ajuste de precios'},
+      {'modulo': 'cotizaciones', 'accion': 'aprobar',  'tpl': 'Cotización COT-2026-{n} aprobada y convertida a OV'},
+      {'modulo': 'ordenes_venta','accion': 'crear',    'tpl': 'Orden OV-2026-{n} generada desde cotización aprobada'},
+      {'modulo': 'ordenes_venta','accion': 'editar',   'tpl': 'Orden OV-2026-{n} actualizada: cambio de fecha entrega'},
+      {'modulo': 'facturas',     'accion': 'crear',    'tpl': 'Factura FAC-2026-{n} emitida al cliente'},
+      {'modulo': 'facturas',     'accion': 'editar',   'tpl': 'Factura FAC-2026-{n} corregida: RFC actualizado'},
+      {'modulo': 'pagos',        'accion': 'crear',    'tpl': 'Pago PAG-2026-{n} registrado por transferencia bancaria'},
+      {'modulo': 'clientes',     'accion': 'editar',   'tpl': 'Cliente CLI{n} actualizado: límite de crédito modificado'},
+      {'modulo': 'clientes',     'accion': 'crear',    'tpl': 'Nuevo cliente CLI{n} dado de alta en el sistema'},
+      {'modulo': 'inventario',   'accion': 'editar',   'tpl': 'Ajuste de inventario PRD{n}: stock actualizado por conteo'},
+      {'modulo': 'envios',       'accion': 'crear',    'tpl': 'Envío ENV-2026-{n} registrado con transportista asignado'},
+      {'modulo': 'envios',       'accion': 'editar',   'tpl': 'Envío ENV-2026-{n} actualizado: entrega confirmada'},
+      {'modulo': 'notas_credito','accion': 'crear',    'tpl': 'Nota de crédito NC-2026-{n} emitida por devolución parcial'},
+      {'modulo': 'vendedores',   'accion': 'editar',   'tpl': 'Vendedor V{n} actualizado: meta mensual revisada'},
+      {'modulo': 'configuracion','accion': 'editar',   'tpl': 'Parámetros del sistema actualizados por administrador'},
+      {'modulo': 'usuarios',     'accion': 'editar',   'tpl': 'Usuario USR{n} actualizado: permisos modificados'},
+      {'modulo': 'usuarios',     'accion': 'eliminar', 'tpl': 'Sesión cerrada forzosamente para usuario USR{n}'},
+      {'modulo': 'cotizaciones', 'accion': 'eliminar', 'tpl': 'Cotización COT-2026-{n} eliminada: enviada por error'},
+      {'modulo': 'ordenes_venta','accion': 'cancelar', 'tpl': 'Orden OV-2026-{n} cancelada por cliente'},
+    ];
+
+    final extra = <EventoAuditoria>[];
+    // Generar desde Enero 2026 hacia atrás hasta completar 150
+    var baseDate = DateTime(2026, 1, 28, 18, 0, 0);
+    for (var i = 0; i < 130; i++) {
+      final idx   = i % plantillas.length;
+      final uIdx  = i % usuarios2.length;
+      final num   = (i + 21).toString().padLeft(3, '0');
+      final nRef  = ((i % 80) + 1).toString().padLeft(2, '0');
+      final p     = plantillas[idx];
+      final desc  = p['tpl']!.replaceAll('{n}', nRef);
+      final ref   = '${p['modulo']!.toUpperCase()}-{$nRef}';
+      baseDate    = baseDate.subtract(Duration(hours: 2 + (i % 6), minutes: i % 59));
+      extra.add(EventoAuditoria(
+        id: 'AUD-$num',
+        timestamp: baseDate,
+        usuario: usuarios2[uIdx],
+        modulo: p['modulo']!,
+        accion: p['accion']!,
+        descripcion: desc,
+        referencia: ref,
+        ip: ips[uIdx],
+      ));
+    }
+
+    final all = [...base, ...extra];
+    all.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return all;
+  }
 
   // ─── Usuarios del Sistema ────────────────────────────────────────────────────
   static final List<UsuarioSistema> usuarios = [
