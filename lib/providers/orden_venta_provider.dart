@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 
 class OrdenVentaProvider extends ChangeNotifier {
   // ─── Estado ──────────────────────────────────────────────────────────────────
@@ -63,8 +64,8 @@ class OrdenVentaProvider extends ChangeNotifier {
         'cot': PlutoCell(value: o.cotizacionId ?? '—'),
         'cliente': PlutoCell(value: cliente?.razonSocial ?? o.clienteId),
         'vendedor': PlutoCell(value: vendedor?.nombre ?? o.vendedorId),
-        'fecha': PlutoCell(value: _fmt(o.fecha)),
-        'entrega': PlutoCell(value: _fmt(o.fechaEntregaCompromiso)),
+        'fecha': PlutoCell(value: fechaDescriptiva(o.fecha)),
+        'entrega': PlutoCell(value: fechaDescriptiva(o.fechaEntregaCompromiso)),
         'total': PlutoCell(value: o.total),
         'estatus': PlutoCell(value: o.estatus),
         'est_envio': PlutoCell(value: o.estatusEnvio),
@@ -72,7 +73,4 @@ class OrdenVentaProvider extends ChangeNotifier {
       });
     }).toList();
   }
-
-  String _fmt(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 }

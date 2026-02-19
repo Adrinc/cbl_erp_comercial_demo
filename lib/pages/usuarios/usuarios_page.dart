@@ -4,6 +4,7 @@ import 'package:pluto_grid/pluto_grid.dart';
 import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/functions/date_time_format.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
@@ -110,27 +111,20 @@ class _UsuariosPageState extends State<UsuariosPage> {
           field: 'nombre',
           type: PlutoColumnType.text(),
           width: 220,
-          renderer: (r) => Row(children: [
-            CircleAvatar(
-              radius: 15,
-              backgroundColor: t.primary.withOpacity(0.15),
-              child: Text(
-                r.cell.value.toString().substring(0, 1).toUpperCase(),
-                style: TextStyle(
-                    color: t.primary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-                child: Text(r.cell.value.toString(),
-                    style: TextStyle(
-                        color: t.textPrimary,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 13),
-                    overflow: TextOverflow.ellipsis)),
-          ]),
+          renderer: (r) {
+            final nombre = r.cell.value.toString();
+            return Row(children: [
+              avatarCircle(nombre: nombre, size: 60),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: Text(nombre,
+                      style: TextStyle(
+                          color: t.textPrimary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12),
+                      overflow: TextOverflow.ellipsis)),
+            ]);
+          },
         ),
         PlutoColumn(
           title: 'Email',
@@ -202,6 +196,8 @@ class _UsuariosPageState extends State<UsuariosPage> {
           rowColor: t.surface,
           oddRowColor:
               t.isDark ? const Color(0xFF1E3349) : const Color(0xFFF9FBFD),
+          rowHeight: 70.0,
+          columnHeight: 48.0,
           activatedColor: t.primary.withOpacity(0.08),
           borderColor: t.border,
           gridBorderColor: t.border,
@@ -475,7 +471,7 @@ class _UsuariosPageState extends State<UsuariosPage> {
                           },
                           configuration: _gridConfig(t),
                           createFooter: (sm) {
-                            sm.setPageSize(20, notify: false);
+                            sm.setPageSize(15, notify: false);
                             return PlutoPagination(sm);
                           },
                         ),

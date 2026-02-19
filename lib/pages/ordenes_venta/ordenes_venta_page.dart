@@ -7,6 +7,7 @@ import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/providers/providers.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class OrdenesVentaPage extends StatefulWidget {
@@ -32,6 +33,15 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
     final isMobile = MediaQuery.sizeOf(context).width <= 768;
     return Consumer<OrdenVentaProvider>(
       builder: (context, prov, _) {
+        // ── Fix: sync rows al state manager (PlutoGrid ignora updates post-init)
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          if (_sm != null && _sm!.rows.length != prov.rows.length) {
+            _sm!.removeAllRows();
+            _sm!.appendRows(List.from(prov.rows));
+            _sm!.setPage(1);
+          }
+        });
         return ColoredBox(
           color: t.background,
           child: Column(
@@ -104,7 +114,7 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
                               },
                               configuration: _gridConfig(t),
                               createFooter: (sm) {
-                                sm.setPageSize(20, notify: false);
+                                sm.setPageSize(15, notify: false);
                                 return PlutoPagination(sm);
                               },
                             ),
@@ -145,17 +155,14 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
           fields: [
             ('COT Origen', o.cotizacionId ?? '—'),
             ('Vendedor', vendedor?.nombre ?? o.vendedorId),
-            ('Fecha', _fmt(o.fecha)),
-            ('F. Entrega', _fmt(o.fechaEntregaCompromiso)),
+            ('Fecha', fechaDescriptiva(o.fecha)),
+            ('F. Entrega', fechaDescriptiva(o.fechaEntregaCompromiso)),
             ('Total MXN', moneyFormat(o.total)),
           ],
         );
       },
     );
   }
-
-  String _fmt(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   // ─── KPI monetario ────────────────────────────────────────────────────────
   Widget _kpi(
@@ -277,47 +284,164 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
   // ─── Columnas ─────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
         PlutoColumn(
-            title: 'Folio OV',
-            field: 'id',
-            type: PlutoColumnType.text(),
-            width: 150),
+          title: 'Folio OV',
+          field: 'id',
+          type: PlutoColumnType.text(),
+          width: 155,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.receipt_long_outlined, size: 14, color: t.indigo),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: t.indigo,
+                    letterSpacing: 0.3,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
-            title: 'COT Origen',
-            field: 'cot',
-            type: PlutoColumnType.text(),
-            width: 150),
+          title: 'COT Origen',
+          field: 'cot',
+          type: PlutoColumnType.text(),
+          width: 150,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.link_outlined, size: 13, color: t.textSecondary),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(fontSize: 11.5, color: t.textSecondary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
-            title: 'Cliente',
-            field: 'cliente',
-            type: PlutoColumnType.text(),
-            width: 200),
+          title: 'Cliente',
+          field: 'cliente',
+          type: PlutoColumnType.text(),
+          width: 230,
+          renderer: (ctx) {
+            final nombre = ctx.cell.value.toString();
+            return Row(
+              children: [
+                companyCircle(nombre: nombre, size: 32),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    nombre,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
         PlutoColumn(
-            title: 'Vendedor',
-            field: 'vendedor',
-            type: PlutoColumnType.text(),
-            width: 160),
+          title: 'Vendedor',
+          field: 'vendedor',
+          type: PlutoColumnType.text(),
+          width: 185,
+          renderer: (ctx) {
+            final nombre = ctx.cell.value.toString();
+            return Row(
+              children: [
+                avatarCircle(nombre: nombre, size: 30),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    nombre,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: t.textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
         PlutoColumn(
-            title: 'Fecha',
-            field: 'fecha',
-            type: PlutoColumnType.text(),
-            width: 100),
+          title: 'Fecha',
+          field: 'fecha',
+          type: PlutoColumnType.text(),
+          width: 178,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.calendar_today_outlined,
+                  size: 13, color: t.textSecondary),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(fontSize: 11.5, color: t.textSecondary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
-            title: 'Entrega',
-            field: 'entrega',
-            type: PlutoColumnType.text(),
-            width: 100),
+          title: 'Entrega',
+          field: 'entrega',
+          type: PlutoColumnType.text(),
+          width: 178,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.local_shipping_outlined, size: 13, color: t.warning),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(fontSize: 11.5, color: t.textSecondary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
           title: 'Total MXN',
           field: 'total',
           type: PlutoColumnType.number(),
-          width: 140,
-          formatter: (v) => moneyFormat((v as num).toDouble()),
+          width: 150,
+          renderer: (ctx) => Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                moneyFormat((ctx.cell.value as num).toDouble()),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: t.textPrimary,
+                ),
+              ),
+            ],
+          ),
         ),
         PlutoColumn(
           title: 'Estatus',
           field: 'estatus',
           type: PlutoColumnType.text(),
-          width: 120,
+          width: 130,
           renderer: (ctx) => Align(
             alignment: Alignment.centerLeft,
             child: _badge(ctx.cell.value.toString(), t),
@@ -327,7 +451,7 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
           title: 'Envío',
           field: 'est_envio',
           type: PlutoColumnType.text(),
-          width: 110,
+          width: 120,
           renderer: (ctx) => Align(
             alignment: Alignment.centerLeft,
             child: _badgeEnvio(ctx.cell.value.toString(), t),
@@ -388,6 +512,8 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
           gridBackgroundColor: t.surface,
           rowColor: t.surface,
           oddRowColor: t.background,
+          rowHeight: 70.0,
+          columnHeight: 48.0,
           borderColor: t.border,
           gridBorderColor: Colors.transparent,
           activatedBorderColor: t.primary,

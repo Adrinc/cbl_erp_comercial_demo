@@ -4,6 +4,7 @@ import 'package:pluto_grid/pluto_grid.dart';
 import 'package:intl/intl.dart';
 import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
@@ -107,22 +108,17 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
           field: 'usuario',
           type: PlutoColumnType.text(),
           width: 170,
-          renderer: (r) => Row(children: [
-            CircleAvatar(
-              radius: 13,
-              backgroundColor: t.primary.withOpacity(0.12),
-              child: Text(r.cell.value.toString().substring(0, 1).toUpperCase(),
-                  style: TextStyle(
-                      color: t.primary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700)),
-            ),
-            const SizedBox(width: 7),
-            Expanded(
-                child: Text(r.cell.value.toString(),
-                    style: TextStyle(color: t.textPrimary, fontSize: 12),
-                    overflow: TextOverflow.ellipsis)),
-          ]),
+          renderer: (r) {
+            final nombre = r.cell.value.toString();
+            return Row(children: [
+              avatarCircle(nombre: nombre, size: 30),
+              const SizedBox(width: 7),
+              Expanded(
+                  child: Text(nombre,
+                      style: TextStyle(color: t.textPrimary, fontSize: 12),
+                      overflow: TextOverflow.ellipsis)),
+            ]);
+          },
         ),
         PlutoColumn(
           title: 'Módulo',
@@ -176,6 +172,8 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
           rowColor: t.surface,
           oddRowColor:
               t.isDark ? const Color(0xFF1E3349) : const Color(0xFFF9FBFD),
+          rowHeight: 70.0,
+          columnHeight: 48.0,
           activatedColor: t.primary.withOpacity(0.07),
           borderColor: t.border,
           gridBorderColor: t.border,
@@ -389,7 +387,7 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
                           },
                           configuration: _gridConfig(t),
                           createFooter: (sm) {
-                            sm.setPageSize(25, notify: false);
+                            sm.setPageSize(15, notify: false);
                             return PlutoPagination(sm);
                           },
                         ),
@@ -422,8 +420,7 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
             activos > 0 ? 'Filtros activos ($activos)' : 'Filtros',
             style: TextStyle(
                 color: activos > 0 ? t.primary : t.textSecondary,
-                fontWeight:
-                    activos > 0 ? FontWeight.w600 : FontWeight.w400),
+                fontWeight: activos > 0 ? FontWeight.w600 : FontWeight.w400),
           ),
           style: OutlinedButton.styleFrom(
             side: BorderSide(
@@ -480,10 +477,7 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
                   const BorderRadius.vertical(top: Radius.circular(20)),
             ),
             padding: EdgeInsets.fromLTRB(
-                24,
-                16,
-                24,
-                24 + MediaQuery.of(ctx).viewInsets.bottom),
+                24, 16, 24, 24 + MediaQuery.of(ctx).viewInsets.bottom),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -516,8 +510,7 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
                       },
                       icon: const Icon(Icons.clear, size: 14),
                       label: const Text('Limpiar todo'),
-                      style:
-                          TextButton.styleFrom(foregroundColor: t.error),
+                      style: TextButton.styleFrom(foregroundColor: t.error),
                     ),
                 ]),
                 const SizedBox(height: 20),
@@ -574,8 +567,7 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
                     ),
                     child: const Text('Aplicar',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600)),
+                            color: Colors.white, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],

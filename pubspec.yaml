@@ -90,6 +90,8 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/avatares/
+    - assets/images/empresas/
     - assets/fonts/
     - assets/referencia/
 

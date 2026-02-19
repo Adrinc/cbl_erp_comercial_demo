@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 
 class PagoProvider extends ChangeNotifier {
   String _filtroForma = 'todos';
@@ -11,8 +12,7 @@ class PagoProvider extends ChangeNotifier {
 
   String get filtroForma => _filtroForma;
 
-  double get totalPeriodo =>
-      _filtrados().fold(0.0, (s, p) => s + p.monto);
+  double get totalPeriodo => _filtrados().fold(0.0, (s, p) => s + p.monto);
 
   int get countPeriodo => _filtrados().length;
 
@@ -36,18 +36,15 @@ class PagoProvider extends ChangeNotifier {
     rows = _filtrados().map((p) {
       final cliente = MockData.clienteById(p.clienteId);
       return PlutoRow(cells: {
-        'id':          PlutoCell(value: p.id),
-        'cliente':     PlutoCell(value: cliente?.razonSocial ?? p.clienteId),
-        'factura':     PlutoCell(value: p.facturaId),
-        'fecha':       PlutoCell(value: _fmt(p.fecha)),
-        'monto':       PlutoCell(value: p.monto),
-        'forma_pago':  PlutoCell(value: p.formaPago),
-        'referencia':  PlutoCell(value: p.referencia),
-        '_obj':        PlutoCell(value: p),
+        'id': PlutoCell(value: p.id),
+        'cliente': PlutoCell(value: cliente?.razonSocial ?? p.clienteId),
+        'factura': PlutoCell(value: p.facturaId),
+        'fecha': PlutoCell(value: fechaDescriptiva(p.fecha)),
+        'monto': PlutoCell(value: p.monto),
+        'forma_pago': PlutoCell(value: p.formaPago),
+        'referencia': PlutoCell(value: p.referencia),
+        '_obj': PlutoCell(value: p),
       });
     }).toList();
   }
-
-  String _fmt(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 }

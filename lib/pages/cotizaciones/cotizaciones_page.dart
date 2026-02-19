@@ -7,6 +7,7 @@ import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/providers/providers.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class CotizacionesPage extends StatefulWidget {
@@ -32,6 +33,15 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
     final isMobile = MediaQuery.sizeOf(context).width <= 768;
     return Consumer<CotizacionProvider>(
       builder: (context, prov, _) {
+        // ── Fix: sincronizar rows al state manager (PlutoGrid ignora updates post-init)
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          if (_sm != null && _sm!.rows.length != prov.rows.length) {
+            _sm!.removeAllRows();
+            _sm!.appendRows(List.from(prov.rows));
+            _sm!.setPage(1);
+          }
+        });
         return ColoredBox(
           color: t.background,
           child: Column(
@@ -110,7 +120,7 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
                               },
                               configuration: _gridConfig(t),
                               createFooter: (sm) {
-                                sm.setPageSize(20, notify: false);
+                                sm.setPageSize(15, notify: false);
                                 return PlutoPagination(sm);
                               },
                             ),
@@ -149,8 +159,8 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
           badge: _badge(c.estatus, t),
           fields: [
             ('Vendedor', vendedor?.nombre ?? c.vendedorId),
-            ('Fecha', _fmt(c.fecha)),
-            ('Vigencia', _fmt(c.fechaVigencia)),
+            ('Fecha', fechaDescriptiva(c.fecha)),
+            ('Vigencia', fechaDescriptiva(c.fechaVigencia)),
             ('Total MXN', moneyFormat(c.total)),
             if (c.condicionesPago != null) ('Condiciones', c.condicionesPago!),
           ],
@@ -158,9 +168,6 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
       },
     );
   }
-
-  String _fmt(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   // ─── KPI monetario ────────────────────────────────────────────────────────
   Widget _kpi(
@@ -284,42 +291,145 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
   // ─── Columnas ─────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
         PlutoColumn(
-            title: 'Folio',
-            field: 'id',
-            type: PlutoColumnType.text(),
-            width: 150),
+          title: 'Folio',
+          field: 'id',
+          type: PlutoColumnType.text(),
+          width: 155,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.description_outlined, size: 14, color: t.info),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: t.info,
+                    letterSpacing: 0.3,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
-            title: 'Cliente',
-            field: 'cliente',
-            type: PlutoColumnType.text(),
-            width: 220),
+          title: 'Cliente',
+          field: 'cliente',
+          type: PlutoColumnType.text(),
+          width: 240,
+          renderer: (ctx) {
+            final nombre = ctx.cell.value.toString();
+            return Row(
+              children: [
+                companyCircle(nombre: nombre, size: 60),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    nombre,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
         PlutoColumn(
-            title: 'Vendedor',
-            field: 'vendedor',
-            type: PlutoColumnType.text(),
-            width: 180),
+          title: 'Vendedor',
+          field: 'vendedor',
+          type: PlutoColumnType.text(),
+          width: 190,
+          renderer: (ctx) {
+            final nombre = ctx.cell.value.toString();
+            return Row(
+              children: [
+                avatarCircle(nombre: nombre, size: 50),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    nombre,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: t.textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
         PlutoColumn(
-            title: 'Fecha',
-            field: 'fecha',
-            type: PlutoColumnType.text(),
-            width: 100),
+          title: 'Fecha',
+          field: 'fecha',
+          type: PlutoColumnType.text(),
+          width: 178,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.calendar_today_outlined,
+                  size: 13, color: t.textSecondary),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(fontSize: 11.5, color: t.textSecondary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
-            title: 'Vigencia',
-            field: 'vigencia',
-            type: PlutoColumnType.text(),
-            width: 100),
+          title: 'Vigencia',
+          field: 'vigencia',
+          type: PlutoColumnType.text(),
+          width: 178,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.event_outlined, size: 13, color: t.warning),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(fontSize: 11.5, color: t.textSecondary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
           title: 'Total MXN',
           field: 'total',
           type: PlutoColumnType.number(),
-          width: 140,
-          formatter: (v) => moneyFormat((v as num).toDouble()),
+          width: 150,
+          renderer: (ctx) => Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                moneyFormat((ctx.cell.value as num).toDouble()),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: t.textPrimary,
+                ),
+              ),
+            ],
+          ),
         ),
         PlutoColumn(
           title: 'Estatus',
           field: 'estatus',
           type: PlutoColumnType.text(),
-          width: 120,
+          width: 130,
           renderer: (ctx) => Align(
             alignment: Alignment.centerLeft,
             child: _badge(ctx.cell.value.toString(), t),
@@ -361,6 +471,8 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
           gridBackgroundColor: t.surface,
           rowColor: t.surface,
           oddRowColor: t.background,
+          rowHeight: 70.0,
+          columnHeight: 48.0,
           borderColor: t.border,
           gridBorderColor: Colors.transparent,
           activatedBorderColor: t.primary,

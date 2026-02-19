@@ -6,6 +6,7 @@ import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 
 /// Mes de referencia para el demo: febrero 2026
 const int _mesRef = 2;
@@ -150,7 +151,7 @@ class _VendedoresPageState extends State<VendedoresPage> {
                     },
                     configuration: _gridConfig(t),
                     createFooter: (sm) {
-                      sm.setPageSize(10, notify: false);
+                      sm.setPageSize(15, notify: false);
                       return PlutoPagination(sm);
                     },
                   ),
@@ -395,43 +396,109 @@ class _VendedoresPageState extends State<VendedoresPage> {
   // ─── Columnas ─────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
         PlutoColumn(
-            title: 'Nombre',
-            field: 'nombre',
-            type: PlutoColumnType.text(),
-            width: 200),
+          title: 'Nombre',
+          field: 'nombre',
+          type: PlutoColumnType.text(),
+          width: 210,
+          renderer: (ctx) {
+            final nombre = ctx.cell.value.toString();
+            return Row(
+              children: [
+                avatarCircle(nombre: nombre, size: 50),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    nombre,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
         PlutoColumn(
-            title: 'Zona',
-            field: 'zona',
-            type: PlutoColumnType.text(),
-            width: 120),
+          title: 'Zona',
+          field: 'zona',
+          type: PlutoColumnType.text(),
+          width: 130,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.map_outlined, size: 13, color: t.textSecondary),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(fontSize: 12, color: t.textSecondary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
           title: 'Meta Mensual',
           field: 'meta',
           type: PlutoColumnType.number(),
-          width: 140,
-          formatter: (v) => moneyFormat((v as num).toDouble()),
+          width: 145,
+          renderer: (ctx) => Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                moneyFormat((ctx.cell.value as num).toDouble()),
+                style: TextStyle(fontSize: 12, color: t.textSecondary),
+              ),
+            ],
+          ),
         ),
         PlutoColumn(
           title: 'Ventas Feb 2026',
           field: 'ventas',
           type: PlutoColumnType.number(),
-          width: 150,
-          formatter: (v) => moneyFormat((v as num).toDouble()),
+          width: 155,
+          renderer: (ctx) => Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                moneyFormat((ctx.cell.value as num).toDouble()),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: t.textPrimary,
+                ),
+              ),
+            ],
+          ),
         ),
         PlutoColumn(
           title: '% Cumpl.',
           field: 'pct',
           type: PlutoColumnType.number(),
-          width: 100,
+          width: 105,
           renderer: (ctx) {
             final pct = (ctx.cell.value as num).toDouble();
             final color =
                 pct >= 100 ? t.success : (pct >= 70 ? t.warning : t.error);
-            return Align(
-              alignment: Alignment.centerLeft,
-              child: Text('${pct.toStringAsFixed(0)} %',
+            return Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  '${pct.toStringAsFixed(0)} %',
                   style: TextStyle(
-                      fontWeight: FontWeight.w700, color: color, fontSize: 13)),
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
             );
           },
         ),
@@ -439,14 +506,26 @@ class _VendedoresPageState extends State<VendedoresPage> {
           title: 'Comisión MXN',
           field: 'comision',
           type: PlutoColumnType.number(),
-          width: 140,
-          formatter: (v) => moneyFormat((v as num).toDouble()),
+          width: 145,
+          renderer: (ctx) => Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                moneyFormat((ctx.cell.value as num).toDouble()),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: t.indigo,
+                ),
+              ),
+            ],
+          ),
         ),
         PlutoColumn(
           title: 'Estatus',
           field: 'estatus',
           type: PlutoColumnType.text(),
-          width: 100,
+          width: 110,
           renderer: (ctx) => Align(
             alignment: Alignment.centerLeft,
             child: _estatusBadge(ctx.cell.value.toString(), t),
@@ -477,6 +556,8 @@ class _VendedoresPageState extends State<VendedoresPage> {
           gridBackgroundColor: t.surface,
           rowColor: t.surface,
           oddRowColor: t.background,
+          rowHeight: 70.0,
+          columnHeight: 48.0,
           borderColor: t.border,
           gridBorderColor: Colors.transparent,
           activatedBorderColor: t.primary,

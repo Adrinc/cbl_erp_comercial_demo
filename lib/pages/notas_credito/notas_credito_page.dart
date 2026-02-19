@@ -5,6 +5,7 @@ import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class NotasCreditoPage extends StatefulWidget {
@@ -28,7 +29,7 @@ class _NotasCreditoPageState extends State<NotasCreditoPage> {
       'id': PlutoCell(value: nc.id),
       'factura': PlutoCell(value: nc.facturaId),
       'cliente': PlutoCell(value: cliente?.razonSocial ?? nc.clienteId),
-      'fecha': PlutoCell(value: _fmt(nc.fecha)),
+      'fecha': PlutoCell(value: fechaDescriptiva(nc.fecha)),
       'monto': PlutoCell(value: nc.monto),
       'motivo': PlutoCell(value: nc.motivo),
       'estatus': PlutoCell(value: nc.estatus),
@@ -36,8 +37,7 @@ class _NotasCreditoPageState extends State<NotasCreditoPage> {
     });
   }
 
-  String _fmt(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+  // fin _toRow
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +77,7 @@ class _NotasCreditoPageState extends State<NotasCreditoPage> {
                               e.stateManager.setShowColumnFilter(false),
                           configuration: _gridConfig(t),
                           createFooter: (sm) {
-                            sm.setPageSize(20, notify: false);
+                            sm.setPageSize(15, notify: false);
                             return PlutoPagination(sm);
                           },
                         ),
@@ -116,7 +116,7 @@ class _NotasCreditoPageState extends State<NotasCreditoPage> {
           badge: _badge(nc.estatus, t),
           fields: [
             ('Factura', nc.facturaId),
-            ('Fecha', _fmt(nc.fecha)),
+            ('Fecha', fechaDescriptiva(nc.fecha)),
             ('Monto MXN', moneyFormat(nc.monto)),
             ('Motivo', motivoLabel),
           ],
@@ -166,54 +166,154 @@ class _NotasCreditoPageState extends State<NotasCreditoPage> {
   // ─── Columnas ─────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
         PlutoColumn(
-            title: 'Folio NC',
-            field: 'id',
-            type: PlutoColumnType.text(),
-            width: 130),
+          title: 'Folio NC',
+          field: 'id',
+          type: PlutoColumnType.text(),
+          width: 140,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.note_alt_outlined, size: 14, color: t.warning),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: t.warning,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
-            title: 'Factura',
-            field: 'factura',
-            type: PlutoColumnType.text(),
-            width: 130),
+          title: 'Factura',
+          field: 'factura',
+          type: PlutoColumnType.text(),
+          width: 140,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.receipt_outlined, size: 13, color: t.info),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(
+                      fontSize: 12, color: t.info, fontWeight: FontWeight.w500),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
-            title: 'Cliente',
-            field: 'cliente',
-            type: PlutoColumnType.text(),
-            width: 210),
+          title: 'Cliente',
+          field: 'cliente',
+          type: PlutoColumnType.text(),
+          width: 230,
+          renderer: (ctx) {
+            final nombre = ctx.cell.value.toString();
+            return Row(
+              children: [
+                companyCircle(nombre: nombre, size: 50),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    nombre,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
         PlutoColumn(
-            title: 'Fecha',
-            field: 'fecha',
-            type: PlutoColumnType.text(),
-            width: 105),
+          title: 'Fecha',
+          field: 'fecha',
+          type: PlutoColumnType.text(),
+          width: 178,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.calendar_today_outlined,
+                  size: 13, color: t.textSecondary),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(fontSize: 11.5, color: t.textSecondary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
           title: 'Monto MXN',
           field: 'monto',
           type: PlutoColumnType.number(),
-          width: 130,
-          formatter: (v) => moneyFormat((v as num).toDouble()),
+          width: 140,
+          renderer: (ctx) => Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                moneyFormat((ctx.cell.value as num).toDouble()),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: t.warning,
+                ),
+              ),
+            ],
+          ),
         ),
         PlutoColumn(
           title: 'Motivo',
           field: 'motivo',
           type: PlutoColumnType.text(),
-          width: 160,
+          width: 170,
           renderer: (ctx) {
             final motivo = ctx.cell.value.toString();
-            final label = switch (motivo) {
-              'devolucion' => 'Devolución',
-              'descuento' => 'Descuento',
-              'error_factura' => 'Error en factura',
-              'otro' => 'Otro',
-              _ => motivo,
+            final (String label, IconData icon, Color color) = switch (motivo) {
+              'devolucion' => (
+                  'Devolución',
+                  Icons.assignment_return_outlined,
+                  t.error
+                ),
+              'descuento' => ('Descuento', Icons.discount_outlined, t.info),
+              'error_factura' => (
+                  'Error Factura',
+                  Icons.error_outline,
+                  t.warning
+                ),
+              _ => ('Otro', Icons.help_outline, t.neutral),
             };
-            return Text(label, style: AppTheme.tableData(t));
+            return Row(children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                      fontSize: 12, color: color, fontWeight: FontWeight.w500),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ]);
           },
         ),
         PlutoColumn(
           title: 'Estatus',
           field: 'estatus',
           type: PlutoColumnType.text(),
-          width: 110,
+          width: 120,
           renderer: (ctx) => Align(
             alignment: Alignment.centerLeft,
             child: _badge(ctx.cell.value.toString(), t),
@@ -251,6 +351,8 @@ class _NotasCreditoPageState extends State<NotasCreditoPage> {
           gridBackgroundColor: t.surface,
           rowColor: t.surface,
           oddRowColor: t.background,
+          rowHeight: 70.0,
+          columnHeight: 48.0,
           borderColor: t.border,
           gridBorderColor: Colors.transparent,
           activatedBorderColor: t.primary,

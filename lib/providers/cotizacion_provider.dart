@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 
 class CotizacionProvider extends ChangeNotifier {
   // ─── Estado ──────────────────────────────────────────────────────────────────
@@ -54,8 +55,8 @@ class CotizacionProvider extends ChangeNotifier {
         'id': PlutoCell(value: c.id),
         'cliente': PlutoCell(value: cliente?.razonSocial ?? c.clienteId),
         'vendedor': PlutoCell(value: vendedor?.nombre ?? c.vendedorId),
-        'fecha': PlutoCell(value: _fmt(c.fecha)),
-        'vigencia': PlutoCell(value: _fmt(c.fechaVigencia)),
+        'fecha': PlutoCell(value: fechaDescriptiva(c.fecha)),
+        'vigencia': PlutoCell(value: fechaDescriptiva(c.fechaVigencia)),
         'total': PlutoCell(value: c.total),
         'estatus': PlutoCell(value: c.estatus),
         '_obj': PlutoCell(value: c),
@@ -63,6 +64,5 @@ class CotizacionProvider extends ChangeNotifier {
     }).toList();
   }
 
-  String _fmt(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+  // fin _buildRows
 }

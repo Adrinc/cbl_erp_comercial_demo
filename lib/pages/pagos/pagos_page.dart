@@ -6,6 +6,7 @@ import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/providers/providers.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/functions/asset_helper.dart';
 import 'package:nethive_neo/widgets/mobile_list_card.dart';
 
 class PagosPage extends StatefulWidget {
@@ -15,6 +16,8 @@ class PagosPage extends StatefulWidget {
 }
 
 class _PagosPageState extends State<PagosPage> {
+  PlutoGridStateManager? _sm;
+
   @override
   void initState() {
     super.initState();
@@ -28,6 +31,15 @@ class _PagosPageState extends State<PagosPage> {
     final t = AppTheme.of(context);
     return Consumer<PagoProvider>(
       builder: (context, prov, _) {
+        // ── Fix: sync rows al state manager (PlutoGrid ignora updates post-init)
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          if (_sm != null && _sm!.rows.length != prov.rows.length) {
+            _sm!.removeAllRows();
+            _sm!.appendRows(List.from(prov.rows));
+            _sm!.setPage(1);
+          }
+        });
         final isMobile = MediaQuery.sizeOf(context).width <= 768;
         return ColoredBox(
           color: t.background,
@@ -95,11 +107,13 @@ class _PagosPageState extends State<PagosPage> {
                             child: PlutoGrid(
                               columns: _columns(t),
                               rows: prov.rows,
-                              onLoaded: (e) =>
-                                  e.stateManager.setShowColumnFilter(false),
+                              onLoaded: (e) {
+                                _sm = e.stateManager;
+                                _sm!.setShowColumnFilter(false);
+                              },
                               configuration: _gridConfig(t),
                               createFooter: (sm) {
-                                sm.setPageSize(20, notify: false);
+                                sm.setPageSize(15, notify: false);
                                 return PlutoPagination(sm);
                               },
                             ),
@@ -134,7 +148,7 @@ class _PagosPageState extends State<PagosPage> {
           subtitle: cliente?.razonSocial ?? p.clienteId,
           fields: [
             ('Factura', p.facturaId),
-            ('Fecha', _fmtDate(p.fecha)),
+            ('Fecha', fechaDescriptiva(p.fecha)),
             ('Forma de Pago', p.formaPago),
             ('Referencia', p.referencia),
             ('Monto MXN', moneyFormat(p.monto)),
@@ -144,8 +158,6 @@ class _PagosPageState extends State<PagosPage> {
     );
   }
 
-  String _fmtDate(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
   Widget _filtros(BuildContext ctx, AppThemeData t, PagoProvider prov) {
     final formas = ['todos', 'transferencia', 'cheque', 'efectivo', 'tarjeta'];
     final labels = {
@@ -179,37 +191,120 @@ class _PagosPageState extends State<PagosPage> {
 
   List<PlutoColumn> _columns(AppThemeData t) => [
         PlutoColumn(
-            title: 'Folio PAG',
-            field: 'id',
-            type: PlutoColumnType.text(),
-            width: 130),
+          title: 'Folio PAG',
+          field: 'id',
+          type: PlutoColumnType.text(),
+          width: 140,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.payments_outlined, size: 14, color: t.success),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: t.success,
+                    letterSpacing: 0.3,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
-            title: 'Cliente',
-            field: 'cliente',
-            type: PlutoColumnType.text(),
-            width: 210),
+          title: 'Cliente',
+          field: 'cliente',
+          type: PlutoColumnType.text(),
+          width: 230,
+          renderer: (ctx) {
+            final nombre = ctx.cell.value.toString();
+            return Row(
+              children: [
+                companyCircle(nombre: nombre, size: 50),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    nombre,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
         PlutoColumn(
-            title: 'Factura',
-            field: 'factura',
-            type: PlutoColumnType.text(),
-            width: 130),
+          title: 'Factura',
+          field: 'factura',
+          type: PlutoColumnType.text(),
+          width: 140,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.receipt_outlined, size: 13, color: t.info),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(
+                      fontSize: 12, color: t.info, fontWeight: FontWeight.w500),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
-            title: 'Fecha',
-            field: 'fecha',
-            type: PlutoColumnType.text(),
-            width: 105),
+          title: 'Fecha',
+          field: 'fecha',
+          type: PlutoColumnType.text(),
+          width: 178,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.calendar_today_outlined,
+                  size: 13, color: t.textSecondary),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(fontSize: 11.5, color: t.textSecondary),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
           title: 'Monto MXN',
           field: 'monto',
           type: PlutoColumnType.number(),
-          width: 140,
-          formatter: (v) => moneyFormat((v as num).toDouble()),
+          width: 150,
+          renderer: (ctx) => Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                moneyFormat((ctx.cell.value as num).toDouble()),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: t.success,
+                ),
+              ),
+            ],
+          ),
         ),
         PlutoColumn(
           title: 'Forma de Pago',
           field: 'forma_pago',
           type: PlutoColumnType.text(),
-          width: 130,
+          width: 145,
           renderer: (ctx) {
             final forma = ctx.cell.value.toString();
             final (Color color, IconData icon) = switch (forma) {
@@ -220,19 +315,52 @@ class _PagosPageState extends State<PagosPage> {
               _ => (t.neutral, Icons.help_outline),
             };
             return Row(children: [
-              Icon(icon, color: color, size: 14),
-              const SizedBox(width: 6),
-              Text(forma[0].toUpperCase() + forma.substring(1),
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(icon, color: color, size: 14),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  forma[0].toUpperCase() + forma.substring(1),
                   style: TextStyle(
-                      color: color, fontSize: 12, fontWeight: FontWeight.w500)),
+                    color: color,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ]);
           },
         ),
         PlutoColumn(
-            title: 'Referencia',
-            field: 'referencia',
-            type: PlutoColumnType.text(),
-            width: 140),
+          title: 'Referencia',
+          field: 'referencia',
+          type: PlutoColumnType.text(),
+          width: 150,
+          renderer: (ctx) => Row(
+            children: [
+              Icon(Icons.tag_outlined, size: 13, color: t.textSecondary),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  ctx.cell.value.toString(),
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: t.textSecondary,
+                      fontFamily: 'monospace'),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         PlutoColumn(
             title: '',
             field: '_obj',
@@ -246,6 +374,8 @@ class _PagosPageState extends State<PagosPage> {
           gridBackgroundColor: t.surface,
           rowColor: t.surface,
           oddRowColor: t.background,
+          rowHeight: 70.0,
+          columnHeight: 48.0,
           borderColor: t.border,
           gridBorderColor: Colors.transparent,
           activatedBorderColor: t.primary,

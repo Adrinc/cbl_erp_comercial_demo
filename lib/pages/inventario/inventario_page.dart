@@ -16,6 +16,8 @@ class InventarioPage extends StatefulWidget {
 }
 
 class _InventarioPageState extends State<InventarioPage> {
+  PlutoGridStateManager? _sm;
+
   @override
   void initState() {
     super.initState();
@@ -29,6 +31,15 @@ class _InventarioPageState extends State<InventarioPage> {
     final t = AppTheme.of(context);
     return Consumer<InventarioProvider>(
       builder: (context, prov, _) {
+        // ── Fix: sync rows al state manager (PlutoGrid ignora updates post-init)
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          if (_sm != null && _sm!.rows.length != prov.rows.length) {
+            _sm!.removeAllRows();
+            _sm!.appendRows(List.from(prov.rows));
+            _sm!.setPage(1);
+          }
+        });
         final isMobile = MediaQuery.sizeOf(context).width <= 768;
         return ColoredBox(
           color: t.background,
@@ -98,11 +109,13 @@ class _InventarioPageState extends State<InventarioPage> {
                             child: PlutoGrid(
                               columns: _columns(t),
                               rows: prov.rows,
-                              onLoaded: (e) =>
-                                  e.stateManager.setShowColumnFilter(false),
+                              onLoaded: (e) {
+                                _sm = e.stateManager;
+                                _sm!.setShowColumnFilter(false);
+                              },
                               configuration: _gridConfig(t),
                               createFooter: (sm) {
-                                sm.setPageSize(20, notify: false);
+                                sm.setPageSize(15, notify: false);
                                 return PlutoPagination(sm);
                               },
                             ),
@@ -380,6 +393,8 @@ class _InventarioPageState extends State<InventarioPage> {
           gridBackgroundColor: t.surface,
           rowColor: t.surface,
           oddRowColor: t.background,
+          rowHeight: 70.0,
+          columnHeight: 48.0,
           borderColor: t.border,
           gridBorderColor: Colors.transparent,
           activatedBorderColor: t.primary,
