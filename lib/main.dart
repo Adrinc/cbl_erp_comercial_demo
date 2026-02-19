@@ -6,7 +6,7 @@ import 'package:nethive_neo/router/router.dart';
 import 'package:nethive_neo/theme/theme.dart';
 import 'package:provider/provider.dart';
 
-import 'package:nethive_neo/providers/visual_state_provider.dart';
+import 'package:nethive_neo/providers/providers.dart';
 import 'package:nethive_neo/helpers/globals.dart';
 import 'package:url_strategy/url_strategy.dart';
 import 'package:flutter_portal/flutter_portal.dart';
@@ -26,6 +26,9 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => VisualStateProvider()),
+        ChangeNotifierProvider(create: (_) => FacturaProvider()),
+        ChangeNotifierProvider(create: (_) => CobroProvider()),
+        ChangeNotifierProvider(create: (_) => PagoProvider()),
       ],
       child: const MyApp(),
     ),
