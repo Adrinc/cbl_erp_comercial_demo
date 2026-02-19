@@ -42,8 +42,10 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
                   children: [
                     Text('Órdenes de Venta', style: AppTheme.h1(t)),
                     const SizedBox(height: 2),
-                    Text('${prov.totalOrdenes} órdenes  •  ${prov.enProceso} en proceso  •  ${prov.completadas} completadas',
-                        style: AppTheme.label(t).copyWith(color: t.textSecondary)),
+                    Text(
+                        '${prov.totalOrdenes} órdenes  •  ${prov.enProceso} en proceso  •  ${prov.completadas} completadas',
+                        style:
+                            AppTheme.label(t).copyWith(color: t.textSecondary)),
                   ],
                 ),
               ),
@@ -53,14 +55,23 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
                   children: [
-                    _kpi(t, 'Valor Total OVs', prov.valorTotal, t.info, Icons.receipt_long_outlined)
-                        .animate().fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    _kpi(t, 'Valor Total OVs', prov.valorTotal, t.info,
+                            Icons.receipt_long_outlined)
+                        .animate()
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.12, end: 0, duration: 300.ms),
                     const SizedBox(width: 12),
-                    _kpi(t, 'Valor en Proceso', prov.valorEnProceso, t.warning, Icons.sync_outlined)
-                        .animate(delay: 80.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    _kpi(t, 'Valor en Proceso', prov.valorEnProceso, t.warning,
+                            Icons.sync_outlined)
+                        .animate(delay: 80.ms)
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.12, end: 0, duration: 300.ms),
                     const SizedBox(width: 12),
-                    _kpiInt(t, 'En Proceso / Pendientes', prov.enProceso, t.indigo, Icons.pending_actions_outlined)
-                        .animate(delay: 160.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    _kpiInt(t, 'En Proceso / Pendientes', prov.enProceso,
+                            t.indigo, Icons.pending_actions_outlined)
+                        .animate(delay: 160.ms)
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.12, end: 0, duration: 300.ms),
                   ],
                 ),
               ),
@@ -104,7 +115,8 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
   }
 
   // ─── KPI monetario ────────────────────────────────────────────────────────
-  Widget _kpi(AppThemeData t, String label, double value, Color color, IconData icon) {
+  Widget _kpi(
+      AppThemeData t, String label, double value, Color color, IconData icon) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -112,7 +124,8 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
         child: Row(
           children: [
             Container(
-              width: 40, height: 40,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
@@ -127,7 +140,10 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
                   Text(label, style: AppTheme.label(t)),
                   const SizedBox(height: 4),
                   Text(moneyFormat(value),
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary)),
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: t.textPrimary)),
                 ],
               ),
             ),
@@ -138,7 +154,8 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
   }
 
   // ─── KPI entero ───────────────────────────────────────────────────────────
-  Widget _kpiInt(AppThemeData t, String label, int value, Color color, IconData icon) {
+  Widget _kpiInt(
+      AppThemeData t, String label, int value, Color color, IconData icon) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -146,7 +163,8 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
         child: Row(
           children: [
             Container(
-              width: 40, height: 40,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
@@ -159,7 +177,11 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
               children: [
                 Text(label, style: AppTheme.label(t)),
                 const SizedBox(height: 4),
-                Text('$value', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.textPrimary)),
+                Text('$value',
+                    style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: t.textPrimary)),
               ],
             ),
           ],
@@ -170,10 +192,21 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
 
   // ─── Filtros ──────────────────────────────────────────────────────────────
   Widget _filtros(BuildContext ctx, AppThemeData t, OrdenVentaProvider prov) {
-    const chips = ['todos', 'pendiente', 'en_proceso', 'parcial', 'completada', 'cancelada'];
+    const chips = [
+      'todos',
+      'pendiente',
+      'en_proceso',
+      'parcial',
+      'completada',
+      'cancelada'
+    ];
     final labels = {
-      'todos': 'Todos', 'pendiente': 'Pendiente', 'en_proceso': 'En Proceso',
-      'parcial': 'Parcial', 'completada': 'Completada', 'cancelada': 'Cancelada',
+      'todos': 'Todos',
+      'pendiente': 'Pendiente',
+      'en_proceso': 'En Proceso',
+      'parcial': 'Parcial',
+      'completada': 'Completada',
+      'cancelada': 'Cancelada',
     };
     return Wrap(
       spacing: 8,
@@ -198,42 +231,80 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
 
   // ─── Columnas ─────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
-    PlutoColumn(title: 'Folio OV', field: 'id', type: PlutoColumnType.text(), width: 150),
-    PlutoColumn(title: 'COT Origen', field: 'cot', type: PlutoColumnType.text(), width: 150),
-    PlutoColumn(title: 'Cliente', field: 'cliente', type: PlutoColumnType.text(), width: 200),
-    PlutoColumn(title: 'Vendedor', field: 'vendedor', type: PlutoColumnType.text(), width: 160),
-    PlutoColumn(title: 'Fecha', field: 'fecha', type: PlutoColumnType.text(), width: 100),
-    PlutoColumn(title: 'Entrega', field: 'entrega', type: PlutoColumnType.text(), width: 100),
-    PlutoColumn(
-      title: 'Total MXN', field: 'total', type: PlutoColumnType.number(), width: 140,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: 'Estatus', field: 'estatus', type: PlutoColumnType.text(), width: 120,
-      renderer: (ctx) => Align(
-        alignment: Alignment.centerLeft,
-        child: _badge(ctx.cell.value.toString(), t),
-      ),
-    ),
-    PlutoColumn(
-      title: 'Envío', field: 'est_envio', type: PlutoColumnType.text(), width: 110,
-      renderer: (ctx) => Align(
-        alignment: Alignment.centerLeft,
-        child: _badgeEnvio(ctx.cell.value.toString(), t),
-      ),
-    ),
-    PlutoColumn(title: '', field: '_obj', type: PlutoColumnType.text(), width: 0, hide: true),
-  ];
+        PlutoColumn(
+            title: 'Folio OV',
+            field: 'id',
+            type: PlutoColumnType.text(),
+            width: 150),
+        PlutoColumn(
+            title: 'COT Origen',
+            field: 'cot',
+            type: PlutoColumnType.text(),
+            width: 150),
+        PlutoColumn(
+            title: 'Cliente',
+            field: 'cliente',
+            type: PlutoColumnType.text(),
+            width: 200),
+        PlutoColumn(
+            title: 'Vendedor',
+            field: 'vendedor',
+            type: PlutoColumnType.text(),
+            width: 160),
+        PlutoColumn(
+            title: 'Fecha',
+            field: 'fecha',
+            type: PlutoColumnType.text(),
+            width: 100),
+        PlutoColumn(
+            title: 'Entrega',
+            field: 'entrega',
+            type: PlutoColumnType.text(),
+            width: 100),
+        PlutoColumn(
+          title: 'Total MXN',
+          field: 'total',
+          type: PlutoColumnType.number(),
+          width: 140,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: 'Estatus',
+          field: 'estatus',
+          type: PlutoColumnType.text(),
+          width: 120,
+          renderer: (ctx) => Align(
+            alignment: Alignment.centerLeft,
+            child: _badge(ctx.cell.value.toString(), t),
+          ),
+        ),
+        PlutoColumn(
+          title: 'Envío',
+          field: 'est_envio',
+          type: PlutoColumnType.text(),
+          width: 110,
+          renderer: (ctx) => Align(
+            alignment: Alignment.centerLeft,
+            child: _badgeEnvio(ctx.cell.value.toString(), t),
+          ),
+        ),
+        PlutoColumn(
+            title: '',
+            field: '_obj',
+            type: PlutoColumnType.text(),
+            width: 0,
+            hide: true),
+      ];
 
   // ─── Badge estatus OV ─────────────────────────────────────────────────────
   Widget _badge(String estatus, AppThemeData t) {
     final (Color fg, Color bg, String lbl) = switch (estatus) {
-      'pendiente'  => (t.warning, t.warningSoft,  'Pendiente'),
-      'en_proceso' => (t.info,    t.infoSoft,     'En Proceso'),
-      'parcial'    => (t.indigo,  t.indigoSoft,   'Parcial'),
-      'completada' => (t.success, t.successSoft,  'Completada'),
-      'cancelada'  => (t.neutral, t.border,       'Cancelada'),
-      _            => (t.neutral, t.border,        estatus),
+      'pendiente' => (t.warning, t.warningSoft, 'Pendiente'),
+      'en_proceso' => (t.info, t.infoSoft, 'En Proceso'),
+      'parcial' => (t.indigo, t.indigoSoft, 'Parcial'),
+      'completada' => (t.success, t.successSoft, 'Completada'),
+      'cancelada' => (t.neutral, t.border, 'Cancelada'),
+      _ => (t.neutral, t.border, estatus),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -249,11 +320,11 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
   // ─── Badge estatus envío ──────────────────────────────────────────────────
   Widget _badgeEnvio(String estatus, AppThemeData t) {
     final (Color fg, Color bg, String lbl) = switch (estatus) {
-      'pendiente'   => (t.neutral, t.border,       'Pendiente'),
-      'preparando'  => (t.warning, t.warningSoft,  'Preparando'),
-      'enviado'     => (t.info,    t.infoSoft,     'Enviado'),
-      'entregado'   => (t.success, t.successSoft,  'Entregado'),
-      _             => (t.neutral, t.border,        estatus),
+      'pendiente' => (t.neutral, t.border, 'Pendiente'),
+      'preparando' => (t.warning, t.warningSoft, 'Preparando'),
+      'enviado' => (t.info, t.infoSoft, 'Enviado'),
+      'entregado' => (t.success, t.successSoft, 'Entregado'),
+      _ => (t.neutral, t.border, estatus),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -268,16 +339,17 @@ class _OrdenesVentaPageState extends State<OrdenesVentaPage> {
 
   // ─── Config grid ──────────────────────────────────────────────────────────
   PlutoGridConfiguration _gridConfig(AppThemeData t) => PlutoGridConfiguration(
-    style: PlutoGridStyleConfig(
-      gridBackgroundColor: t.surface,
-      rowColor: t.surface,
-      oddRowColor: t.background,
-      borderColor: t.border,
-      gridBorderColor: Colors.transparent,
-      activatedBorderColor: t.primary,
-      columnTextStyle: AppTheme.tableHeader(t),
-      cellTextStyle: AppTheme.tableData(t),
-    ),
-    columnSize: const PlutoGridColumnSizeConfig(autoSizeMode: PlutoAutoSizeMode.scale),
-  );
+        style: PlutoGridStyleConfig(
+          gridBackgroundColor: t.surface,
+          rowColor: t.surface,
+          oddRowColor: t.background,
+          borderColor: t.border,
+          gridBorderColor: Colors.transparent,
+          activatedBorderColor: t.primary,
+          columnTextStyle: AppTheme.tableHeader(t),
+          cellTextStyle: AppTheme.tableData(t),
+        ),
+        columnSize: const PlutoGridColumnSizeConfig(
+            autoSizeMode: PlutoAutoSizeMode.scale),
+      );
 }

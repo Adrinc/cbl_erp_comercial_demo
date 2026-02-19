@@ -8,7 +8,7 @@ import 'package:nethive_neo/theme/theme.dart';
 import 'package:nethive_neo/functions/money_format.dart';
 
 /// Mes de referencia para el demo: febrero 2026
-const int _mesRef  = 2;
+const int _mesRef = 2;
 const int _anioRef = 2026;
 
 class VendedoresPage extends StatefulWidget {
@@ -22,23 +22,24 @@ class _VendedoresPageState extends State<VendedoresPage> {
   String _filtroEstatus = 'todos';
 
   // ─── Cálculos por vendedor ────────────────────────────────────────────────
-  double _ventasMes(String vendedorId) =>
-      MockData.ordenesVenta
-          .where((o) =>
-              o.vendedorId == vendedorId &&
-              o.fecha.month == _mesRef &&
-              o.fecha.year == _anioRef &&
-              o.estatus != 'cancelada')
-          .fold(0.0, (s, o) => s + o.total);
+  double _ventasMes(String vendedorId) => MockData.ordenesVenta
+      .where((o) =>
+          o.vendedorId == vendedorId &&
+          o.fecha.month == _mesRef &&
+          o.fecha.year == _anioRef &&
+          o.estatus != 'cancelada')
+      .fold(0.0, (s, o) => s + o.total);
 
   double _comision(Vendedor v) => _ventasMes(v.id) * v.comisionPct / 100;
 
-  double _cumplimiento(Vendedor v) =>
-      v.metaMensual > 0 ? (_ventasMes(v.id) / v.metaMensual * 100).clamp(0, 999) : 0;
+  double _cumplimiento(Vendedor v) => v.metaMensual > 0
+      ? (_ventasMes(v.id) / v.metaMensual * 100).clamp(0, 999)
+      : 0;
 
   // ─── KPIs globales ────────────────────────────────────────────────────────
   int get _totalVendedores => MockData.vendedores.length;
-  int get _activos => MockData.vendedores.where((v) => v.estatus == 'activo').length;
+  int get _activos =>
+      MockData.vendedores.where((v) => v.estatus == 'activo').length;
   double get _ventasTotalesMes =>
       MockData.vendedores.fold(0.0, (s, v) => s + _ventasMes(v.id));
   double get _comisionesTotales =>
@@ -47,7 +48,8 @@ class _VendedoresPageState extends State<VendedoresPage> {
   // ─── Vendadores filtrados + ordenados por ventas desc ─────────────────────
   List<Vendedor> get _filtrados {
     var lista = MockData.vendedores.where((v) {
-      if (_filtroEstatus != 'todos' && v.estatus != _filtroEstatus) return false;
+      if (_filtroEstatus != 'todos' && v.estatus != _filtroEstatus)
+        return false;
       return true;
     }).toList();
     lista.sort((a, b) => _ventasMes(b.id).compareTo(_ventasMes(a.id)));
@@ -75,14 +77,23 @@ class _VendedoresPageState extends State<VendedoresPage> {
             // ── KPI cards ───────────────────────────────────────────────────
             Row(
               children: [
-                _kpi(t, 'Vendedores Activos', '$_activos', t.success, Icons.people_outline)
-                    .animate().fadeIn(duration: 350.ms).slideY(begin: 0.1, end: 0, duration: 300.ms),
+                _kpi(t, 'Vendedores Activos', '$_activos', t.success,
+                        Icons.people_outline)
+                    .animate()
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.1, end: 0, duration: 300.ms),
                 const SizedBox(width: 12),
-                _kpiMoney(t, 'Ventas del Mes', _ventasTotalesMes, t.info, Icons.trending_up)
-                    .animate(delay: 80.ms).fadeIn(duration: 350.ms).slideY(begin: 0.1, end: 0, duration: 300.ms),
+                _kpiMoney(t, 'Ventas del Mes', _ventasTotalesMes, t.info,
+                        Icons.trending_up)
+                    .animate(delay: 80.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.1, end: 0, duration: 300.ms),
                 const SizedBox(width: 12),
-                _kpiMoney(t, 'Comisiones Generadas', _comisionesTotales, t.indigo, Icons.percent)
-                    .animate(delay: 160.ms).fadeIn(duration: 350.ms).slideY(begin: 0.1, end: 0, duration: 300.ms),
+                _kpiMoney(t, 'Comisiones Generadas', _comisionesTotales,
+                        t.indigo, Icons.percent)
+                    .animate(delay: 160.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.1, end: 0, duration: 300.ms),
               ],
             ),
             const SizedBox(height: 20),
@@ -170,7 +181,8 @@ class _VendedoresPageState extends State<VendedoresPage> {
   }
 
   // ─── Vendedor card ────────────────────────────────────────────────────────
-  Widget _vendedorCard(AppThemeData t, Vendedor v, double ventas, double pct, double comision, int rank) {
+  Widget _vendedorCard(AppThemeData t, Vendedor v, double ventas, double pct,
+      double comision, int rank) {
     final cumplido = pct >= 100;
     final barColor = pct >= 100 ? t.success : (pct >= 70 ? t.warning : t.error);
 
@@ -184,13 +196,18 @@ class _VendedoresPageState extends State<VendedoresPage> {
           Row(
             children: [
               Container(
-                width: 32, height: 32,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   color: t.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Center(
-                  child: Text('$rank', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.primary)),
+                  child: Text('$rank',
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: t.primary)),
                 ),
               ),
               const SizedBox(width: 10),
@@ -198,18 +215,27 @@ class _VendedoresPageState extends State<VendedoresPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(v.nombre, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.textPrimary),
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text('${v.zona}  •  ${v.comisionPct.toStringAsFixed(1)}% comisión',
+                    Text(v.nombre,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: t.textPrimary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis),
+                    Text(
+                        '${v.zona}  •  ${v.comisionPct.toStringAsFixed(1)}% comisión',
                         style: TextStyle(fontSize: 11, color: t.textSecondary)),
                   ],
                 ),
               ),
               if (v.estatus == 'inactivo')
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(color: t.border, borderRadius: BorderRadius.circular(4)),
-                  child: Text('Inactivo', style: TextStyle(fontSize: 10, color: t.neutral)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                      color: t.border, borderRadius: BorderRadius.circular(4)),
+                  child: Text('Inactivo',
+                      style: TextStyle(fontSize: 10, color: t.neutral)),
                 ),
             ],
           ),
@@ -218,8 +244,13 @@ class _VendedoresPageState extends State<VendedoresPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Ventas mes', style: TextStyle(fontSize: 11, color: t.textSecondary)),
-              Text(moneyFormat(ventas), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.textPrimary)),
+              Text('Ventas mes',
+                  style: TextStyle(fontSize: 11, color: t.textSecondary)),
+              Text(moneyFormat(ventas),
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: t.textPrimary)),
             ],
           ),
           const SizedBox(height: 6),
@@ -237,19 +268,29 @@ class _VendedoresPageState extends State<VendedoresPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Meta: ${moneyFormat(v.metaMensual)}', style: TextStyle(fontSize: 10, color: t.textSecondary)),
-              Text('${pct.toStringAsFixed(0)}%', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: barColor)),
+              Text('Meta: ${moneyFormat(v.metaMensual)}',
+                  style: TextStyle(fontSize: 10, color: t.textSecondary)),
+              Text('${pct.toStringAsFixed(0)}%',
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: barColor)),
             ],
           ),
           const Spacer(),
           // Comisión
           Row(
             children: [
-              Icon(Icons.payments_outlined, size: 14, color: cumplido ? t.success : t.textSecondary),
+              Icon(Icons.payments_outlined,
+                  size: 14, color: cumplido ? t.success : t.textSecondary),
               const SizedBox(width: 4),
-              Text('Comisión: ', style: TextStyle(fontSize: 11, color: t.textSecondary)),
+              Text('Comisión: ',
+                  style: TextStyle(fontSize: 11, color: t.textSecondary)),
               Text(moneyFormat(comision),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cumplido ? t.success : t.indigo)),
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: cumplido ? t.success : t.indigo)),
             ],
           ),
         ],
@@ -258,7 +299,8 @@ class _VendedoresPageState extends State<VendedoresPage> {
   }
 
   // ─── KPI ──────────────────────────────────────────────────────────────────
-  Widget _kpi(AppThemeData t, String label, String value, Color color, IconData icon) {
+  Widget _kpi(
+      AppThemeData t, String label, String value, Color color, IconData icon) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -266,8 +308,11 @@ class _VendedoresPageState extends State<VendedoresPage> {
         child: Row(
           children: [
             Container(
-              width: 40, height: 40,
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10)),
               child: Icon(icon, color: color, size: 20),
             ),
             const SizedBox(width: 12),
@@ -276,7 +321,11 @@ class _VendedoresPageState extends State<VendedoresPage> {
               children: [
                 Text(label, style: AppTheme.label(t)),
                 const SizedBox(height: 4),
-                Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.textPrimary)),
+                Text(value,
+                    style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: t.textPrimary)),
               ],
             ),
           ],
@@ -285,7 +334,8 @@ class _VendedoresPageState extends State<VendedoresPage> {
     );
   }
 
-  Widget _kpiMoney(AppThemeData t, String label, double value, Color color, IconData icon) {
+  Widget _kpiMoney(
+      AppThemeData t, String label, double value, Color color, IconData icon) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -293,8 +343,11 @@ class _VendedoresPageState extends State<VendedoresPage> {
         child: Row(
           children: [
             Container(
-              width: 40, height: 40,
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10)),
               child: Icon(icon, color: color, size: 20),
             ),
             const SizedBox(width: 12),
@@ -305,7 +358,10 @@ class _VendedoresPageState extends State<VendedoresPage> {
                   Text(label, style: AppTheme.label(t)),
                   const SizedBox(height: 4),
                   Text(moneyFormat(value),
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary)),
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: t.textPrimary)),
                 ],
               ),
             ),
@@ -316,64 +372,88 @@ class _VendedoresPageState extends State<VendedoresPage> {
   }
 
   // ─── Rows tabla ───────────────────────────────────────────────────────────
-  List<PlutoRow> _buildRows(AppThemeData t) =>
-      _filtrados.map((v) {
-        final ventas  = _ventasMes(v.id);
-        final pct     = _cumplimiento(v);
+  List<PlutoRow> _buildRows(AppThemeData t) => _filtrados.map((v) {
+        final ventas = _ventasMes(v.id);
+        final pct = _cumplimiento(v);
         final comision = _comision(v);
         return PlutoRow(cells: {
-          'nombre':   PlutoCell(value: v.nombre),
-          'zona':     PlutoCell(value: v.zona),
-          'meta':     PlutoCell(value: v.metaMensual),
-          'ventas':   PlutoCell(value: ventas),
-          'pct':      PlutoCell(value: pct),
+          'nombre': PlutoCell(value: v.nombre),
+          'zona': PlutoCell(value: v.zona),
+          'meta': PlutoCell(value: v.metaMensual),
+          'ventas': PlutoCell(value: ventas),
+          'pct': PlutoCell(value: pct),
           'comision': PlutoCell(value: comision),
-          'estatus':  PlutoCell(value: v.estatus),
+          'estatus': PlutoCell(value: v.estatus),
         });
       }).toList();
 
   // ─── Columnas ─────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
-    PlutoColumn(title: 'Nombre', field: 'nombre', type: PlutoColumnType.text(), width: 200),
-    PlutoColumn(title: 'Zona', field: 'zona', type: PlutoColumnType.text(), width: 120),
-    PlutoColumn(
-      title: 'Meta Mensual', field: 'meta', type: PlutoColumnType.number(), width: 140,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: 'Ventas Feb 2026', field: 'ventas', type: PlutoColumnType.number(), width: 150,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: '% Cumpl.', field: 'pct', type: PlutoColumnType.number(), width: 100,
-      renderer: (ctx) {
-        final pct = (ctx.cell.value as num).toDouble();
-        final color = pct >= 100 ? t.success : (pct >= 70 ? t.warning : t.error);
-        return Align(
-          alignment: Alignment.centerLeft,
-          child: Text('${pct.toStringAsFixed(0)} %',
-              style: TextStyle(fontWeight: FontWeight.w700, color: color, fontSize: 13)),
-        );
-      },
-    ),
-    PlutoColumn(
-      title: 'Comisión MXN', field: 'comision', type: PlutoColumnType.number(), width: 140,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: 'Estatus', field: 'estatus', type: PlutoColumnType.text(), width: 100,
-      renderer: (ctx) => Align(
-        alignment: Alignment.centerLeft,
-        child: _estatusBadge(ctx.cell.value.toString(), t),
-      ),
-    ),
-  ];
+        PlutoColumn(
+            title: 'Nombre',
+            field: 'nombre',
+            type: PlutoColumnType.text(),
+            width: 200),
+        PlutoColumn(
+            title: 'Zona',
+            field: 'zona',
+            type: PlutoColumnType.text(),
+            width: 120),
+        PlutoColumn(
+          title: 'Meta Mensual',
+          field: 'meta',
+          type: PlutoColumnType.number(),
+          width: 140,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: 'Ventas Feb 2026',
+          field: 'ventas',
+          type: PlutoColumnType.number(),
+          width: 150,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: '% Cumpl.',
+          field: 'pct',
+          type: PlutoColumnType.number(),
+          width: 100,
+          renderer: (ctx) {
+            final pct = (ctx.cell.value as num).toDouble();
+            final color =
+                pct >= 100 ? t.success : (pct >= 70 ? t.warning : t.error);
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: Text('${pct.toStringAsFixed(0)} %',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700, color: color, fontSize: 13)),
+            );
+          },
+        ),
+        PlutoColumn(
+          title: 'Comisión MXN',
+          field: 'comision',
+          type: PlutoColumnType.number(),
+          width: 140,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: 'Estatus',
+          field: 'estatus',
+          type: PlutoColumnType.text(),
+          width: 100,
+          renderer: (ctx) => Align(
+            alignment: Alignment.centerLeft,
+            child: _estatusBadge(ctx.cell.value.toString(), t),
+          ),
+        ),
+      ];
 
   Widget _estatusBadge(String estatus, AppThemeData t) {
     final (Color fg, Color bg, String lbl) = switch (estatus) {
-      'activo'   => (t.success, t.successSoft, 'Activo'),
-      'inactivo' => (t.neutral, t.border,      'Inactivo'),
-      _          => (t.neutral, t.border,       estatus),
+      'activo' => (t.success, t.successSoft, 'Activo'),
+      'inactivo' => (t.neutral, t.border, 'Inactivo'),
+      _ => (t.neutral, t.border, estatus),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -388,16 +468,17 @@ class _VendedoresPageState extends State<VendedoresPage> {
 
   // ─── Config grid ──────────────────────────────────────────────────────────
   PlutoGridConfiguration _gridConfig(AppThemeData t) => PlutoGridConfiguration(
-    style: PlutoGridStyleConfig(
-      gridBackgroundColor: t.surface,
-      rowColor: t.surface,
-      oddRowColor: t.background,
-      borderColor: t.border,
-      gridBorderColor: Colors.transparent,
-      activatedBorderColor: t.primary,
-      columnTextStyle: AppTheme.tableHeader(t),
-      cellTextStyle: AppTheme.tableData(t),
-    ),
-    columnSize: const PlutoGridColumnSizeConfig(autoSizeMode: PlutoAutoSizeMode.scale),
-  );
+        style: PlutoGridStyleConfig(
+          gridBackgroundColor: t.surface,
+          rowColor: t.surface,
+          oddRowColor: t.background,
+          borderColor: t.border,
+          gridBorderColor: Colors.transparent,
+          activatedBorderColor: t.primary,
+          columnTextStyle: AppTheme.tableHeader(t),
+          cellTextStyle: AppTheme.tableData(t),
+        ),
+        columnSize: const PlutoGridColumnSizeConfig(
+            autoSizeMode: PlutoAutoSizeMode.scale),
+      );
 }

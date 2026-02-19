@@ -45,8 +45,10 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
                         children: [
                           Text('Cotizaciones', style: AppTheme.h1(t)),
                           const SizedBox(height: 2),
-                          Text('${prov.totalCotizaciones} documentos  •  ${prov.totalActivas} activas',
-                              style: AppTheme.label(t).copyWith(color: t.textSecondary)),
+                          Text(
+                              '${prov.totalCotizaciones} documentos  •  ${prov.totalActivas} activas',
+                              style: AppTheme.label(t)
+                                  .copyWith(color: t.textSecondary)),
                         ],
                       ),
                     ),
@@ -59,14 +61,23 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
                   children: [
-                    _kpi(t, 'Valor Total Cotizado', prov.valorTotal, t.info, Icons.description_outlined)
-                        .animate().fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    _kpi(t, 'Valor Total Cotizado', prov.valorTotal, t.info,
+                            Icons.description_outlined)
+                        .animate()
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.12, end: 0, duration: 300.ms),
                     const SizedBox(width: 12),
-                    _kpi(t, 'Valor Aprobado', prov.valorAprobado, t.success, Icons.check_circle_outline)
-                        .animate(delay: 80.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    _kpi(t, 'Valor Aprobado', prov.valorAprobado, t.success,
+                            Icons.check_circle_outline)
+                        .animate(delay: 80.ms)
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.12, end: 0, duration: 300.ms),
                     const SizedBox(width: 12),
-                    _kpiInt(t, 'Activas (Env./Apr.)', prov.totalActivas, t.warning, Icons.pending_outlined)
-                        .animate(delay: 160.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    _kpiInt(t, 'Activas (Env./Apr.)', prov.totalActivas,
+                            t.warning, Icons.pending_outlined)
+                        .animate(delay: 160.ms)
+                        .fadeIn(duration: 350.ms)
+                        .slideY(begin: 0.12, end: 0, duration: 300.ms),
                   ],
                 ),
               ),
@@ -110,7 +121,8 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
   }
 
   // ─── KPI monetario ────────────────────────────────────────────────────────
-  Widget _kpi(AppThemeData t, String label, double value, Color color, IconData icon) {
+  Widget _kpi(
+      AppThemeData t, String label, double value, Color color, IconData icon) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -118,7 +130,8 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
         child: Row(
           children: [
             Container(
-              width: 40, height: 40,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
@@ -133,7 +146,10 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
                   Text(label, style: AppTheme.label(t)),
                   const SizedBox(height: 4),
                   Text(moneyFormat(value),
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary)),
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: t.textPrimary)),
                 ],
               ),
             ),
@@ -144,7 +160,8 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
   }
 
   // ─── KPI entero ───────────────────────────────────────────────────────────
-  Widget _kpiInt(AppThemeData t, String label, int value, Color color, IconData icon) {
+  Widget _kpiInt(
+      AppThemeData t, String label, int value, Color color, IconData icon) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -152,7 +169,8 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
         child: Row(
           children: [
             Container(
-              width: 40, height: 40,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
@@ -165,7 +183,11 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
               children: [
                 Text(label, style: AppTheme.label(t)),
                 const SizedBox(height: 4),
-                Text('$value', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: t.textPrimary)),
+                Text('$value',
+                    style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: t.textPrimary)),
               ],
             ),
           ],
@@ -176,10 +198,22 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
 
   // ─── Filtros ──────────────────────────────────────────────────────────────
   Widget _filtros(BuildContext ctx, AppThemeData t, CotizacionProvider prov) {
-    const chips = ['todos', 'borrador', 'enviada', 'aprobada', 'rechazada', 'vencida', 'convertida'];
+    const chips = [
+      'todos',
+      'borrador',
+      'enviada',
+      'aprobada',
+      'rechazada',
+      'vencida',
+      'convertida'
+    ];
     final labels = {
-      'todos': 'Todos', 'borrador': 'Borrador', 'enviada': 'Enviada',
-      'aprobada': 'Aprobada', 'rechazada': 'Rechazada', 'vencida': 'Vencida',
+      'todos': 'Todos',
+      'borrador': 'Borrador',
+      'enviada': 'Enviada',
+      'aprobada': 'Aprobada',
+      'rechazada': 'Rechazada',
+      'vencida': 'Vencida',
       'convertida': 'Convertida',
     };
     return Wrap(
@@ -205,35 +239,66 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
 
   // ─── Columnas ─────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
-    PlutoColumn(title: 'Folio', field: 'id', type: PlutoColumnType.text(), width: 150),
-    PlutoColumn(title: 'Cliente', field: 'cliente', type: PlutoColumnType.text(), width: 220),
-    PlutoColumn(title: 'Vendedor', field: 'vendedor', type: PlutoColumnType.text(), width: 180),
-    PlutoColumn(title: 'Fecha', field: 'fecha', type: PlutoColumnType.text(), width: 100),
-    PlutoColumn(title: 'Vigencia', field: 'vigencia', type: PlutoColumnType.text(), width: 100),
-    PlutoColumn(
-      title: 'Total MXN', field: 'total', type: PlutoColumnType.number(), width: 140,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: 'Estatus', field: 'estatus', type: PlutoColumnType.text(), width: 120,
-      renderer: (ctx) => Align(
-        alignment: Alignment.centerLeft,
-        child: _badge(ctx.cell.value.toString(), t),
-      ),
-    ),
-    PlutoColumn(title: '', field: '_obj', type: PlutoColumnType.text(), width: 0, hide: true),
-  ];
+        PlutoColumn(
+            title: 'Folio',
+            field: 'id',
+            type: PlutoColumnType.text(),
+            width: 150),
+        PlutoColumn(
+            title: 'Cliente',
+            field: 'cliente',
+            type: PlutoColumnType.text(),
+            width: 220),
+        PlutoColumn(
+            title: 'Vendedor',
+            field: 'vendedor',
+            type: PlutoColumnType.text(),
+            width: 180),
+        PlutoColumn(
+            title: 'Fecha',
+            field: 'fecha',
+            type: PlutoColumnType.text(),
+            width: 100),
+        PlutoColumn(
+            title: 'Vigencia',
+            field: 'vigencia',
+            type: PlutoColumnType.text(),
+            width: 100),
+        PlutoColumn(
+          title: 'Total MXN',
+          field: 'total',
+          type: PlutoColumnType.number(),
+          width: 140,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: 'Estatus',
+          field: 'estatus',
+          type: PlutoColumnType.text(),
+          width: 120,
+          renderer: (ctx) => Align(
+            alignment: Alignment.centerLeft,
+            child: _badge(ctx.cell.value.toString(), t),
+          ),
+        ),
+        PlutoColumn(
+            title: '',
+            field: '_obj',
+            type: PlutoColumnType.text(),
+            width: 0,
+            hide: true),
+      ];
 
   // ─── Badge ────────────────────────────────────────────────────────────────
   Widget _badge(String estatus, AppThemeData t) {
     final (Color fg, Color bg, String lbl) = switch (estatus) {
-      'borrador'   => (t.neutral,  t.border,       'Borrador'),
-      'enviada'    => (t.warning,  t.warningSoft,  'Enviada'),
-      'aprobada'   => (t.info,     t.infoSoft,     'Aprobada'),
-      'rechazada'  => (t.error,    t.errorSoft,    'Rechazada'),
-      'vencida'    => (t.error,    t.errorSoft,    'Vencida'),
-      'convertida' => (t.success,  t.successSoft,  'Convertida'),
-      _            => (t.neutral,  t.border,        estatus),
+      'borrador' => (t.neutral, t.border, 'Borrador'),
+      'enviada' => (t.warning, t.warningSoft, 'Enviada'),
+      'aprobada' => (t.info, t.infoSoft, 'Aprobada'),
+      'rechazada' => (t.error, t.errorSoft, 'Rechazada'),
+      'vencida' => (t.error, t.errorSoft, 'Vencida'),
+      'convertida' => (t.success, t.successSoft, 'Convertida'),
+      _ => (t.neutral, t.border, estatus),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -248,16 +313,17 @@ class _CotizacionesPageState extends State<CotizacionesPage> {
 
   // ─── Config grid ──────────────────────────────────────────────────────────
   PlutoGridConfiguration _gridConfig(AppThemeData t) => PlutoGridConfiguration(
-    style: PlutoGridStyleConfig(
-      gridBackgroundColor: t.surface,
-      rowColor: t.surface,
-      oddRowColor: t.background,
-      borderColor: t.border,
-      gridBorderColor: Colors.transparent,
-      activatedBorderColor: t.primary,
-      columnTextStyle: AppTheme.tableHeader(t),
-      cellTextStyle: AppTheme.tableData(t),
-    ),
-    columnSize: const PlutoGridColumnSizeConfig(autoSizeMode: PlutoAutoSizeMode.scale),
-  );
+        style: PlutoGridStyleConfig(
+          gridBackgroundColor: t.surface,
+          rowColor: t.surface,
+          oddRowColor: t.background,
+          borderColor: t.border,
+          gridBorderColor: Colors.transparent,
+          activatedBorderColor: t.primary,
+          columnTextStyle: AppTheme.tableHeader(t),
+          cellTextStyle: AppTheme.tableData(t),
+        ),
+        columnSize: const PlutoGridColumnSizeConfig(
+            autoSizeMode: PlutoAutoSizeMode.scale),
+      );
 }

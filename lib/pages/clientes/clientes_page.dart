@@ -17,37 +17,40 @@ class _ClientesPageState extends State<ClientesPage> {
   PlutoGridStateManager? _sm;
 
   String _filtroSegmento = 'todos';
-  String _filtroEstatus  = 'todos';
+  String _filtroEstatus = 'todos';
 
   List<Cliente> get _filtrados {
     var lista = MockData.clientes;
-    if (_filtroSegmento != 'todos') lista = lista.where((c) => c.segmento == _filtroSegmento).toList();
-    if (_filtroEstatus  != 'todos') lista = lista.where((c) => c.estatus  == _filtroEstatus).toList();
+    if (_filtroSegmento != 'todos')
+      lista = lista.where((c) => c.segmento == _filtroSegmento).toList();
+    if (_filtroEstatus != 'todos')
+      lista = lista.where((c) => c.estatus == _filtroEstatus).toList();
     return lista;
   }
 
   List<PlutoRow> get _rows => _filtrados.map((c) {
-    final vendedor = MockData.vendedorById(c.vendedorId ?? '');
-    return PlutoRow(cells: {
-      'razon':    PlutoCell(value: c.razonSocial),
-      'rfc':      PlutoCell(value: c.rfc),
-      'contacto': PlutoCell(value: c.contactoPrincipal),
-      'ciudad':   PlutoCell(value: '${c.ciudad}, ${c.estado}'),
-      'vendedor': PlutoCell(value: vendedor?.nombre ?? '—'),
-      'segmento': PlutoCell(value: c.segmento),
-      'limite':   PlutoCell(value: c.limiteCredito),
-      'dias':     PlutoCell(value: c.diasCredito),
-      'estatus':  PlutoCell(value: c.estatus),
-      '_obj':     PlutoCell(value: c),
-    });
-  }).toList();
+        final vendedor = MockData.vendedorById(c.vendedorId ?? '');
+        return PlutoRow(cells: {
+          'razon': PlutoCell(value: c.razonSocial),
+          'rfc': PlutoCell(value: c.rfc),
+          'contacto': PlutoCell(value: c.contactoPrincipal),
+          'ciudad': PlutoCell(value: '${c.ciudad}, ${c.estado}'),
+          'vendedor': PlutoCell(value: vendedor?.nombre ?? '—'),
+          'segmento': PlutoCell(value: c.segmento),
+          'limite': PlutoCell(value: c.limiteCredito),
+          'dias': PlutoCell(value: c.diasCredito),
+          'estatus': PlutoCell(value: c.estatus),
+          '_obj': PlutoCell(value: c),
+        });
+      }).toList();
 
   // ─── KPIs ─────────────────────────────────────────────────────────────────
   int get _totalClientes => MockData.clientes.length;
   int get _segA => MockData.clientes.where((c) => c.segmento == 'A').length;
   int get _segB => MockData.clientes.where((c) => c.segmento == 'B').length;
   int get _segC => MockData.clientes.where((c) => c.segmento == 'C').length;
-  int get _activos => MockData.clientes.where((c) => c.estatus == 'activo').length;
+  int get _activos =>
+      MockData.clientes.where((c) => c.estatus == 'activo').length;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +68,8 @@ class _ClientesPageState extends State<ClientesPage> {
               children: [
                 Text('Clientes', style: AppTheme.h1(t)),
                 const SizedBox(height: 2),
-                Text('$_totalClientes clientes empresariales  •  $_activos activos',
+                Text(
+                    '$_totalClientes clientes empresariales  •  $_activos activos',
                     style: AppTheme.label(t).copyWith(color: t.textSecondary)),
               ],
             ),
@@ -77,19 +81,29 @@ class _ClientesPageState extends State<ClientesPage> {
             child: Row(
               children: [
                 _segChip(t, 'Total', '$_totalClientes', t.info)
-                    .animate().fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    .animate()
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
                 const SizedBox(width: 10),
                 _segChip(t, 'Seg. A', '$_segA', t.success)
-                    .animate(delay: 60.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    .animate(delay: 60.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
                 const SizedBox(width: 10),
                 _segChip(t, 'Seg. B', '$_segB', t.warning)
-                    .animate(delay: 120.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    .animate(delay: 120.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
                 const SizedBox(width: 10),
                 _segChip(t, 'Seg. C', '$_segC', t.neutral)
-                    .animate(delay: 180.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    .animate(delay: 180.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
                 const SizedBox(width: 10),
                 _segChip(t, 'Activos', '$_activos', t.success)
-                    .animate(delay: 240.ms).fadeIn(duration: 350.ms).slideY(begin: 0.12, end: 0, duration: 300.ms),
+                    .animate(delay: 240.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.12, end: 0, duration: 300.ms),
               ],
             ),
           ),
@@ -99,24 +113,49 @@ class _ClientesPageState extends State<ClientesPage> {
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Row(
               children: [
-                _dropdown(t, 'Segmento',
-                  {'todos': 'Todos', 'A': 'Segmento A', 'B': 'Segmento B', 'C': 'Segmento C'},
+                _dropdown(
+                  t,
+                  'Segmento',
+                  {
+                    'todos': 'Todos',
+                    'A': 'Segmento A',
+                    'B': 'Segmento B',
+                    'C': 'Segmento C'
+                  },
                   _filtroSegmento,
-                  (v) => setState(() { _filtroSegmento = v!; _rebuildGrid(); }),
+                  (v) => setState(() {
+                    _filtroSegmento = v!;
+                    _rebuildGrid();
+                  }),
                 ),
                 const SizedBox(width: 12),
-                _dropdown(t, 'Estatus',
-                  {'todos': 'Todos', 'activo': 'Activo', 'inactivo': 'Inactivo', 'suspendido': 'Suspendido'},
+                _dropdown(
+                  t,
+                  'Estatus',
+                  {
+                    'todos': 'Todos',
+                    'activo': 'Activo',
+                    'inactivo': 'Inactivo',
+                    'suspendido': 'Suspendido'
+                  },
                   _filtroEstatus,
-                  (v) => setState(() { _filtroEstatus = v!; _rebuildGrid(); }),
+                  (v) => setState(() {
+                    _filtroEstatus = v!;
+                    _rebuildGrid();
+                  }),
                 ),
                 const Spacer(),
                 if (_filtroSegmento != 'todos' || _filtroEstatus != 'todos')
                   TextButton.icon(
-                    onPressed: () => setState(() { _filtroSegmento = 'todos'; _filtroEstatus = 'todos'; _rebuildGrid(); }),
+                    onPressed: () => setState(() {
+                      _filtroSegmento = 'todos';
+                      _filtroEstatus = 'todos';
+                      _rebuildGrid();
+                    }),
                     icon: const Icon(Icons.clear, size: 14),
                     label: const Text('Limpiar'),
-                    style: TextButton.styleFrom(foregroundColor: t.textSecondary),
+                    style:
+                        TextButton.styleFrom(foregroundColor: t.textSecondary),
                   ),
               ],
             ),
@@ -171,14 +210,21 @@ class _ClientesPageState extends State<ClientesPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: 6),
           Text(label, style: TextStyle(fontSize: 12, color: t.textSecondary)),
           const SizedBox(width: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
-            child: Text(count, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+            decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10)),
+            child: Text(count,
+                style: TextStyle(
+                    fontSize: 11, fontWeight: FontWeight.w700, color: color)),
           ),
         ],
       ),
@@ -186,7 +232,8 @@ class _ClientesPageState extends State<ClientesPage> {
   }
 
   // ─── Dropdown filtro ──────────────────────────────────────────────────────
-  Widget _dropdown(AppThemeData t, String hint, Map<String, String> opts, String value, ValueChanged<String?> onChanged) {
+  Widget _dropdown(AppThemeData t, String hint, Map<String, String> opts,
+      String value, ValueChanged<String?> onChanged) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
       decoration: BoxDecoration(
@@ -197,11 +244,14 @@ class _ClientesPageState extends State<ClientesPage> {
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
-          hint: Text(hint, style: TextStyle(fontSize: 13, color: t.textSecondary)),
+          hint: Text(hint,
+              style: TextStyle(fontSize: 13, color: t.textSecondary)),
           style: TextStyle(fontSize: 13, color: t.textPrimary),
           dropdownColor: t.surface,
           borderRadius: BorderRadius.circular(8),
-          items: opts.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+          items: opts.entries
+              .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
+              .toList(),
           onChanged: onChanged,
         ),
       ),
@@ -210,32 +260,70 @@ class _ClientesPageState extends State<ClientesPage> {
 
   // ─── Columnas ─────────────────────────────────────────────────────────────
   List<PlutoColumn> _columns(AppThemeData t) => [
-    PlutoColumn(title: 'Razón Social', field: 'razon', type: PlutoColumnType.text(), width: 250),
-    PlutoColumn(title: 'RFC', field: 'rfc', type: PlutoColumnType.text(), width: 130),
-    PlutoColumn(title: 'Contacto', field: 'contacto', type: PlutoColumnType.text(), width: 180),
-    PlutoColumn(title: 'Ciudad / Estado', field: 'ciudad', type: PlutoColumnType.text(), width: 180),
-    PlutoColumn(title: 'Vendedor', field: 'vendedor', type: PlutoColumnType.text(), width: 160),
-    PlutoColumn(
-      title: 'Seg.', field: 'segmento', type: PlutoColumnType.text(), width: 70,
-      renderer: (ctx) => Center(child: _segBadge(ctx.cell.value.toString(), t)),
-    ),
-    PlutoColumn(
-      title: 'Límite Crédito', field: 'limite', type: PlutoColumnType.number(), width: 140,
-      formatter: (v) => moneyFormat((v as num).toDouble()),
-    ),
-    PlutoColumn(
-      title: 'Días Cred.', field: 'dias', type: PlutoColumnType.number(), width: 90,
-      formatter: (v) => '${v.toInt()} d',
-    ),
-    PlutoColumn(
-      title: 'Estatus', field: 'estatus', type: PlutoColumnType.text(), width: 110,
-      renderer: (ctx) => Align(
-        alignment: Alignment.centerLeft,
-        child: _estatusBadge(ctx.cell.value.toString(), t),
-      ),
-    ),
-    PlutoColumn(title: '', field: '_obj', type: PlutoColumnType.text(), width: 0, hide: true),
-  ];
+        PlutoColumn(
+            title: 'Razón Social',
+            field: 'razon',
+            type: PlutoColumnType.text(),
+            width: 250),
+        PlutoColumn(
+            title: 'RFC',
+            field: 'rfc',
+            type: PlutoColumnType.text(),
+            width: 130),
+        PlutoColumn(
+            title: 'Contacto',
+            field: 'contacto',
+            type: PlutoColumnType.text(),
+            width: 180),
+        PlutoColumn(
+            title: 'Ciudad / Estado',
+            field: 'ciudad',
+            type: PlutoColumnType.text(),
+            width: 180),
+        PlutoColumn(
+            title: 'Vendedor',
+            field: 'vendedor',
+            type: PlutoColumnType.text(),
+            width: 160),
+        PlutoColumn(
+          title: 'Seg.',
+          field: 'segmento',
+          type: PlutoColumnType.text(),
+          width: 70,
+          renderer: (ctx) =>
+              Center(child: _segBadge(ctx.cell.value.toString(), t)),
+        ),
+        PlutoColumn(
+          title: 'Límite Crédito',
+          field: 'limite',
+          type: PlutoColumnType.number(),
+          width: 140,
+          formatter: (v) => moneyFormat((v as num).toDouble()),
+        ),
+        PlutoColumn(
+          title: 'Días Cred.',
+          field: 'dias',
+          type: PlutoColumnType.number(),
+          width: 90,
+          formatter: (v) => '${v.toInt()} d',
+        ),
+        PlutoColumn(
+          title: 'Estatus',
+          field: 'estatus',
+          type: PlutoColumnType.text(),
+          width: 110,
+          renderer: (ctx) => Align(
+            alignment: Alignment.centerLeft,
+            child: _estatusBadge(ctx.cell.value.toString(), t),
+          ),
+        ),
+        PlutoColumn(
+            title: '',
+            field: '_obj',
+            type: PlutoColumnType.text(),
+            width: 0,
+            hide: true),
+      ];
 
   // ─── Segmento badge ───────────────────────────────────────────────────────
   Widget _segBadge(String seg, AppThemeData t) {
@@ -243,26 +331,30 @@ class _ClientesPageState extends State<ClientesPage> {
       'A' => t.success,
       'B' => t.warning,
       'C' => t.neutral,
-      _   => t.neutral,
+      _ => t.neutral,
     };
     return Container(
-      width: 28, height: 22,
+      width: 28,
+      height: 22,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(6),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-      child: Center(child: Text(seg, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color))),
+      child: Center(
+          child: Text(seg,
+              style: TextStyle(
+                  fontSize: 11, fontWeight: FontWeight.w700, color: color))),
     );
   }
 
   // ─── Estatus badge ────────────────────────────────────────────────────────
   Widget _estatusBadge(String estatus, AppThemeData t) {
     final (Color fg, Color bg, String lbl) = switch (estatus) {
-      'activo'     => (t.success, t.successSoft, 'Activo'),
-      'inactivo'   => (t.neutral, t.border,      'Inactivo'),
-      'suspendido' => (t.error,   t.errorSoft,   'Suspendido'),
-      _            => (t.neutral, t.border,       estatus),
+      'activo' => (t.success, t.successSoft, 'Activo'),
+      'inactivo' => (t.neutral, t.border, 'Inactivo'),
+      'suspendido' => (t.error, t.errorSoft, 'Suspendido'),
+      _ => (t.neutral, t.border, estatus),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -277,16 +369,17 @@ class _ClientesPageState extends State<ClientesPage> {
 
   // ─── Config grid ──────────────────────────────────────────────────────────
   PlutoGridConfiguration _gridConfig(AppThemeData t) => PlutoGridConfiguration(
-    style: PlutoGridStyleConfig(
-      gridBackgroundColor: t.surface,
-      rowColor: t.surface,
-      oddRowColor: t.background,
-      borderColor: t.border,
-      gridBorderColor: Colors.transparent,
-      activatedBorderColor: t.primary,
-      columnTextStyle: AppTheme.tableHeader(t),
-      cellTextStyle: AppTheme.tableData(t),
-    ),
-    columnSize: const PlutoGridColumnSizeConfig(autoSizeMode: PlutoAutoSizeMode.scale),
-  );
+        style: PlutoGridStyleConfig(
+          gridBackgroundColor: t.surface,
+          rowColor: t.surface,
+          oddRowColor: t.background,
+          borderColor: t.border,
+          gridBorderColor: Colors.transparent,
+          activatedBorderColor: t.primary,
+          columnTextStyle: AppTheme.tableHeader(t),
+          cellTextStyle: AppTheme.tableData(t),
+        ),
+        columnSize: const PlutoGridColumnSizeConfig(
+            autoSizeMode: PlutoAutoSizeMode.scale),
+      );
 }
