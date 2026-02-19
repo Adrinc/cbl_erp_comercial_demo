@@ -58,7 +58,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return Portal(
       child: MaterialApp.router(
-        title: 'CBLuna Dashboard Demos',
+        title: 'Gestión Comercial — CBLuna Demo',
         debugShowCheckedModeBanner: false,
         locale: _locale,
         localizationsDelegates: const [
