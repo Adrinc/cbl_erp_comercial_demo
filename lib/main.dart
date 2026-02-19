@@ -29,6 +29,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => FacturaProvider()),
         ChangeNotifierProvider(create: (_) => CobroProvider()),
         ChangeNotifierProvider(create: (_) => PagoProvider()),
+        ChangeNotifierProvider(create: (_) => InventarioProvider()),
       ],
       child: const MyApp(),
     ),

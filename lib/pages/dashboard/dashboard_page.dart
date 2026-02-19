@@ -65,12 +65,12 @@ class _KpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ventas  = MockData.ventasMesActual;
+    final ventas = MockData.ventasMesActual;
     final cobrado = MockData.cobradoMesActual;
     final vencido = MockData.saldoVencidoTotal;
-    final cots    = MockData.cotizacionesActivas;
+    final cots = MockData.cotizacionesActivas;
     final ordenes = MockData.ordenesEnProceso;
-    final margen  = MockData.margenPromedioPct;
+    final margen = MockData.margenPromedioPct;
 
     final ventasAnterior = MockData.ventasMensuales[10].ventas;
     final deltaPct = ventasAnterior > 0
@@ -84,7 +84,8 @@ class _KpiGrid extends StatelessWidget {
         icon: Icons.trending_up_rounded,
         color: t.primary,
         softColor: t.isDark ? t.surface : const Color(0xFFE8F0FC),
-        delta: '${deltaPct >= 0 ? '+' : ''}${deltaPct.toStringAsFixed(1)} % vs ene',
+        delta:
+            '${deltaPct >= 0 ? '+' : ''}${deltaPct.toStringAsFixed(1)} % vs ene',
         deltaPositive: deltaPct >= 0,
       ),
       _KpiData(
@@ -102,7 +103,8 @@ class _KpiGrid extends StatelessWidget {
         icon: Icons.warning_amber_rounded,
         color: t.error,
         softColor: t.errorSoft,
-        delta: '${MockData.facturas.where((f) => f.estatus == "vencida").length} facturas vencidas',
+        delta:
+            '${MockData.facturas.where((f) => f.estatus == "vencida").length} facturas vencidas',
         deltaPositive: false,
       ),
       _KpiData(
@@ -346,12 +348,12 @@ class _DonutCard extends StatelessWidget {
     }
 
     Color colorFor(String est) => switch (est) {
-          'emitida'  => t.info,
-          'parcial'  => t.warning,
-          'pagada'   => t.success,
-          'vencida'  => t.error,
+          'emitida' => t.info,
+          'parcial' => t.warning,
+          'pagada' => t.success,
+          'vencida' => t.error,
           'cancelada' => t.neutral,
-          _          => t.neutral,
+          _ => t.neutral,
         };
 
     final donutData = counts.entries
@@ -498,8 +500,9 @@ class _AlertasPanel extends StatelessWidget {
           o.estatusEnvio == 'pendiente';
     }).toList();
 
-    final hasAlerts =
-        facturasVencidas.isNotEmpty || cotsProximas.isNotEmpty || ovSinEnvio.isNotEmpty;
+    final hasAlerts = facturasVencidas.isNotEmpty ||
+        cotsProximas.isNotEmpty ||
+        ovSinEnvio.isNotEmpty;
 
     if (!hasAlerts) return const SizedBox.shrink();
 
@@ -520,7 +523,8 @@ class _AlertasPanel extends StatelessWidget {
               return _AlertItem(
                 titulo: f.id,
                 subtitulo: cliente?.razonSocial ?? f.clienteId,
-                detalle: '\$ ${moneyFormat(f.saldoPendiente)} MXN  \u2022  $dias días vencida',
+                detalle:
+                    '\$ ${moneyFormat(f.saldoPendiente)} MXN  \u2022  $dias días vencida',
               );
             }).toList(),
           ),
@@ -538,7 +542,8 @@ class _AlertasPanel extends StatelessWidget {
               return _AlertItem(
                 titulo: c.id,
                 subtitulo: cliente?.razonSocial ?? c.clienteId,
-                detalle: 'Vence en $dias días  \u2022  \$ ${moneyFormat(c.total)} MXN',
+                detalle:
+                    'Vence en $dias días  \u2022  \$ ${moneyFormat(c.total)} MXN',
               );
             }).toList(),
           ),
@@ -614,8 +619,10 @@ class _AlertSection extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.08),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(11)),
-              border: Border(bottom: BorderSide(color: color.withValues(alpha: 0.2))),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(11)),
+              border: Border(
+                  bottom: BorderSide(color: color.withValues(alpha: 0.2))),
             ),
             child: Row(
               children: [
