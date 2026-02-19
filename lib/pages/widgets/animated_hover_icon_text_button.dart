@@ -1,106 +1,69 @@
-import 'package:nethive_neo/theme/theme.dart';
+﻿// lib/pages/widgets/animated_hover_icon_text_button.dart
+// Componente reimplementado para ERP Gestión Comercial
 import 'package:flutter/material.dart';
+import 'package:nethive_neo/theme/theme.dart';
 
 class AnimatedHoverIconTextButton extends StatefulWidget {
   const AnimatedHoverIconTextButton({
-    Key? key,
+    super.key,
     required this.primaryColor,
     required this.secondaryColor,
     required this.onTap,
     required this.icon,
     required this.text,
-    required this.tooltip,
+    this.tooltip,
     this.size = 45,
     this.enable = true,
-  }) : super(key: key);
+  });
 
   final Color primaryColor;
   final Color secondaryColor;
-  final void Function() onTap;
+  final VoidCallback onTap;
   final IconData icon;
   final String text;
   final String? tooltip;
-  final double? size;
-  final bool? enable;
+  final double size;
+  final bool enable;
 
   @override
-  State<AnimatedHoverIconTextButton> createState() =>
-      _AnimatedHoverButtonState();
+  State<AnimatedHoverIconTextButton> createState() => _AnimatedHoverIconTextButtonState();
 }
 
-class _AnimatedHoverButtonState extends State<AnimatedHoverIconTextButton> {
-  late Color primaryColor;
-  late Color secondaryColor;
-
-  void setColors(bool isPrimary) {
-    if (isPrimary) {
-      if (widget.enable == true) {
-        primaryColor = widget.primaryColor;
-        secondaryColor = widget.secondaryColor;
-      } else {
-        primaryColor = AppTheme.of(context).hintText;
-        secondaryColor = AppTheme.of(context).primaryBackground;
-      }
-    } else {
-      if (widget.enable == true) {
-        primaryColor = widget.secondaryColor;
-        secondaryColor = widget.primaryColor;
-      } else {
-        primaryColor = AppTheme.of(context).primaryBackground;
-        secondaryColor = AppTheme.of(context).hintText;
-      }
-    }
-  }
-
-  @override
-  void initState() {
-    primaryColor = widget.primaryColor;
-    secondaryColor = widget.secondaryColor;
-    super.initState();
-  }
+class _AnimatedHoverIconTextButtonState extends State<AnimatedHoverIconTextButton> {
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: widget.tooltip,
+    final t = AppTheme.of(context);
+    final color = _hovered ? widget.secondaryColor : widget.primaryColor;
+    final bg = _hovered ? widget.primaryColor : widget.secondaryColor;
+    final effective = widget.enable ? color : t.textDisabled;
+    final effectiveBg = widget.enable ? bg : t.surface;
+
+    return MouseRegion(
+      cursor: widget.enable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      onEnter: (_) { if (widget.enable) setState(() => _hovered = true); },
+      onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
-        onTap: widget.enable == true ? widget.onTap : null,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => setState(() => setColors(false)),
-          onExit: (_) => setState(() => setColors(true)),
+        onTap: widget.enable ? widget.onTap : null,
+        child: Tooltip(
+          message: widget.tooltip ?? '',
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            //width: (MediaQuery.of(context).size.width * 48 / 1920),
-            //height: (MediaQuery.of(context).size.width * 48 / 1920),
+            duration: const Duration(milliseconds: 160),
+            height: widget.size,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: secondaryColor,
-              borderRadius: const BorderRadius.all(Radius.circular(16)),
-              border: Border.all(
-                color: primaryColor,
-                width: 1.5,
-              ),
+              color: effectiveBg,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: effective.withAlpha(80)),
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    widget.icon,
-                    color: primaryColor,
-                    size: (MediaQuery.of(context).size.width * 25 / 1920),
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    widget.text,
-                    style: AppTheme.of(context).bodyText3.override(
-                          fontFamily: AppTheme.of(context).bodyText3Family,
-                          color: primaryColor,
-                        ),
-                  )
-                ],
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, color: effective, size: 18),
+                const SizedBox(width: 8),
+                Text(widget.text, style: AppTheme.label(t).copyWith(color: effective)),
+              ],
             ),
           ),
         ),

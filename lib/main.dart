@@ -25,8 +25,7 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-            create: (context) => VisualStateProvider(context)),
+        ChangeNotifierProvider(create: (_) => VisualStateProvider()),
       ],
       child: const MyApp(),
     ),
@@ -45,17 +44,15 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  Locale _locale = const Locale('es');
-  ThemeMode _themeMode = AppTheme.themeMode;
-
-  void setLocale(Locale value) => setState(() => _locale = value);
-  void setThemeMode(ThemeMode mode) => setState(() {
-        _themeMode = mode;
-        AppTheme.saveThemeMode(mode);
-      });
+  final Locale _locale = const Locale('es');
 
   @override
   Widget build(BuildContext context) {
+    // El themeMode se maneja desde VisualStateProvider para que el toggle
+    // del header actualice MaterialApp reactivamente.
+    final themeMode = context.select<VisualStateProvider, ThemeMode>(
+      (p) => p.themeMode,
+    );
     return Portal(
       child: MaterialApp.router(
         title: 'Gestión Comercial — CBLuna Demo',
@@ -67,16 +64,10 @@ class _MyAppState extends State<MyApp> {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: const [Locale('en', 'US')],
-        theme: ThemeData(
-          brightness: Brightness.light,
-          dividerColor: Colors.grey,
-        ),
-        darkTheme: ThemeData(
-          brightness: Brightness.dark,
-          dividerColor: Colors.grey,
-        ),
-        themeMode: _themeMode,
+        supportedLocales: const [Locale('es', 'MX'), Locale('en', 'US')],
+        theme: AppTheme.materialLight(),
+        darkTheme: AppTheme.materialDark(),
+        themeMode: themeMode,
         routerConfig: router,
         scrollBehavior: MyCustomScrollBehavior(),
       ),
