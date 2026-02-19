@@ -238,21 +238,29 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
             child: isMobile
-                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Auditoría del Sistema', style: AppTheme.h1(t)),
-                    const SizedBox(height: 2),
-                    Text(
-                        '${data.length} eventos${data.length != MockData.auditoria.length ? ' (filtrados de ${MockData.auditoria.length})' : ''}',
-                        style: AppTheme.label(t).copyWith(color: t.textSecondary)),
-                    const SizedBox(height: 10),
-                    Wrap(spacing: 6, runSpacing: 6, children: [
-                      _accionKpiChip(t, 'Crear', 'crear', cuentas['crear'] ?? 0),
-                      _accionKpiChip(t, 'Editar', 'editar', cuentas['editar'] ?? 0),
-                      _accionKpiChip(t, 'Eliminar', 'eliminar', cuentas['eliminar'] ?? 0),
-                      _accionKpiChip(t, 'Aprobar', 'aprobar', cuentas['aprobar'] ?? 0),
-                      _accionKpiChip(t, 'Cancelar', 'cancelar', cuentas['cancelar'] ?? 0),
-                    ]),
-                  ])
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                        Text('Auditoría del Sistema', style: AppTheme.h1(t)),
+                        const SizedBox(height: 2),
+                        Text(
+                            '${data.length} eventos${data.length != MockData.auditoria.length ? ' (filtrados de ${MockData.auditoria.length})' : ''}',
+                            style: AppTheme.label(t)
+                                .copyWith(color: t.textSecondary)),
+                        const SizedBox(height: 10),
+                        Wrap(spacing: 6, runSpacing: 6, children: [
+                          _accionKpiChip(
+                              t, 'Crear', 'crear', cuentas['crear'] ?? 0),
+                          _accionKpiChip(
+                              t, 'Editar', 'editar', cuentas['editar'] ?? 0),
+                          _accionKpiChip(t, 'Eliminar', 'eliminar',
+                              cuentas['eliminar'] ?? 0),
+                          _accionKpiChip(
+                              t, 'Aprobar', 'aprobar', cuentas['aprobar'] ?? 0),
+                          _accionKpiChip(t, 'Cancelar', 'cancelar',
+                              cuentas['cancelar'] ?? 0),
+                        ]),
+                      ])
                 : Row(children: [
                     Expanded(
                         child: Column(
@@ -262,15 +270,21 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
                           const SizedBox(height: 2),
                           Text(
                               '${data.length} eventos${data.length != MockData.auditoria.length ? ' (filtrados de ${MockData.auditoria.length})' : ''}',
-                              style: AppTheme.label(t).copyWith(color: t.textSecondary)),
+                              style: AppTheme.label(t)
+                                  .copyWith(color: t.textSecondary)),
                         ])),
                     // KPI chips de acciones
                     Wrap(spacing: 8, children: [
-                      _accionKpiChip(t, 'Crear', 'crear', cuentas['crear'] ?? 0),
-                      _accionKpiChip(t, 'Editar', 'editar', cuentas['editar'] ?? 0),
-                      _accionKpiChip(t, 'Eliminar', 'eliminar', cuentas['eliminar'] ?? 0),
-                      _accionKpiChip(t, 'Aprobar', 'aprobar', cuentas['aprobar'] ?? 0),
-                      _accionKpiChip(t, 'Cancelar', 'cancelar', cuentas['cancelar'] ?? 0),
+                      _accionKpiChip(
+                          t, 'Crear', 'crear', cuentas['crear'] ?? 0),
+                      _accionKpiChip(
+                          t, 'Editar', 'editar', cuentas['editar'] ?? 0),
+                      _accionKpiChip(
+                          t, 'Eliminar', 'eliminar', cuentas['eliminar'] ?? 0),
+                      _accionKpiChip(
+                          t, 'Aprobar', 'aprobar', cuentas['aprobar'] ?? 0),
+                      _accionKpiChip(
+                          t, 'Cancelar', 'cancelar', cuentas['cancelar'] ?? 0),
                     ]),
                   ]),
           ),
@@ -279,77 +293,80 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
           // ── Filtros ────────────────────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: t.surface,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: t.border),
-              ),
-              child: Row(children: [
-                Icon(Icons.filter_list_outlined,
-                    size: 17, color: t.textSecondary),
-                const SizedBox(width: 8),
-                Text('Filtrar:',
-                    style: TextStyle(
-                        color: t.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600)),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: _dropdown(
-                        t,
-                        'Módulo',
-                        _filtroModulo,
-                        _modulos,
-                        _moduloLabel,
-                        (v) => setState(() {
-                              _filtroModulo = v!;
-                              _sm?.resetCurrentState();
-                            }))),
-                const SizedBox(width: 10),
-                Expanded(
-                    child: _dropdown(
-                        t,
-                        'Acción',
-                        _filtroAccion,
-                        _acciones,
-                        _accionLabel,
-                        (v) => setState(() {
-                              _filtroAccion = v!;
-                              _sm?.resetCurrentState();
-                            }))),
-                const SizedBox(width: 10),
-                Expanded(
-                    child: _dropdown(
-                        t,
-                        'Usuario',
-                        _filtroUsuario,
-                        _usuariosLista,
-                        (v) => v == 'todos' ? 'Todos' : v,
-                        (v) => setState(() {
-                              _filtroUsuario = v!;
-                              _sm?.resetCurrentState();
-                            }))),
-                const SizedBox(width: 10),
-                if (_filtroModulo != 'todos' ||
-                    _filtroAccion != 'todos' ||
-                    _filtroUsuario != 'todos')
-                  TextButton.icon(
-                    onPressed: () => setState(() {
-                      _filtroModulo = 'todos';
-                      _filtroAccion = 'todos';
-                      _filtroUsuario = 'todos';
-                    }),
-                    icon: const Icon(Icons.clear, size: 14),
-                    label: const Text('Limpiar'),
-                    style: TextButton.styleFrom(
-                        foregroundColor: t.error,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 6)),
+            child: isMobile
+                ? _filtroBotonMobile(context, t)
+                : Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: t.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: t.border),
+                    ),
+                    child: Row(children: [
+                      Icon(Icons.filter_list_outlined,
+                          size: 17, color: t.textSecondary),
+                      const SizedBox(width: 8),
+                      Text('Filtrar:',
+                          style: TextStyle(
+                              color: t.textSecondary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: _dropdown(
+                              t,
+                              'Módulo',
+                              _filtroModulo,
+                              _modulos,
+                              _moduloLabel,
+                              (v) => setState(() {
+                                    _filtroModulo = v!;
+                                    _sm?.resetCurrentState();
+                                  }))),
+                      const SizedBox(width: 10),
+                      Expanded(
+                          child: _dropdown(
+                              t,
+                              'Acción',
+                              _filtroAccion,
+                              _acciones,
+                              _accionLabel,
+                              (v) => setState(() {
+                                    _filtroAccion = v!;
+                                    _sm?.resetCurrentState();
+                                  }))),
+                      const SizedBox(width: 10),
+                      Expanded(
+                          child: _dropdown(
+                              t,
+                              'Usuario',
+                              _filtroUsuario,
+                              _usuariosLista,
+                              (v) => v == 'todos' ? 'Todos' : v,
+                              (v) => setState(() {
+                                    _filtroUsuario = v!;
+                                    _sm?.resetCurrentState();
+                                  }))),
+                      const SizedBox(width: 10),
+                      if (_filtroModulo != 'todos' ||
+                          _filtroAccion != 'todos' ||
+                          _filtroUsuario != 'todos')
+                        TextButton.icon(
+                          onPressed: () => setState(() {
+                            _filtroModulo = 'todos';
+                            _filtroAccion = 'todos';
+                            _filtroUsuario = 'todos';
+                          }),
+                          icon: const Icon(Icons.clear, size: 14),
+                          label: const Text('Limpiar'),
+                          style: TextButton.styleFrom(
+                              foregroundColor: t.error,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 6)),
+                        ),
+                    ]),
                   ),
-              ]),
-            ),
           ),
           const SizedBox(height: 12),
 
@@ -381,6 +398,190 @@ class _AuditoriaPageState extends State<AuditoriaPage> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  // ─── Botón filtros mobile (abre bottom sheet) ─────────────────────────────
+  Widget _filtroBotonMobile(BuildContext context, AppThemeData t) {
+    final activos = [_filtroModulo, _filtroAccion, _filtroUsuario]
+        .where((f) => f != 'todos')
+        .length;
+    return Row(children: [
+      Expanded(
+        child: OutlinedButton.icon(
+          icon: Badge(
+            isLabelVisible: activos > 0,
+            label: Text('$activos',
+                style: const TextStyle(fontSize: 10, color: Colors.white)),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            child: Icon(Icons.tune_outlined,
+                size: 18, color: activos > 0 ? t.primary : t.textSecondary),
+          ),
+          label: Text(
+            activos > 0 ? 'Filtros activos ($activos)' : 'Filtros',
+            style: TextStyle(
+                color: activos > 0 ? t.primary : t.textSecondary,
+                fontWeight:
+                    activos > 0 ? FontWeight.w600 : FontWeight.w400),
+          ),
+          style: OutlinedButton.styleFrom(
+            side: BorderSide(
+                color: activos > 0 ? t.primary : t.border, width: 1.2),
+            backgroundColor:
+                activos > 0 ? t.primary.withValues(alpha: 0.06) : t.surface,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: () => _abrirFiltrosSheet(context, t),
+        ),
+      ),
+      if (activos > 0) ...[
+        const SizedBox(width: 8),
+        IconButton(
+          onPressed: () => setState(() {
+            _filtroModulo = 'todos';
+            _filtroAccion = 'todos';
+            _filtroUsuario = 'todos';
+          }),
+          icon: Icon(Icons.clear, color: t.error, size: 18),
+          tooltip: 'Limpiar filtros',
+          style: IconButton.styleFrom(
+            backgroundColor: t.errorSoft,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+        ),
+      ],
+    ]);
+  }
+
+  void _abrirFiltrosSheet(BuildContext context, AppThemeData t) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, setModal) {
+          void aplicar<T>(String campo, String valor) {
+            setState(() {
+              if (campo == 'modulo') _filtroModulo = valor;
+              if (campo == 'accion') _filtroAccion = valor;
+              if (campo == 'usuario') _filtroUsuario = valor;
+            });
+            setModal(() {});
+          }
+
+          return Container(
+            decoration: BoxDecoration(
+              color: t.surface,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            padding: EdgeInsets.fromLTRB(
+                24,
+                16,
+                24,
+                24 + MediaQuery.of(ctx).viewInsets.bottom),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Barra de arrastre
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                        color: t.border,
+                        borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(children: [
+                  Text('Filtros', style: AppTheme.h2(t)),
+                  const Spacer(),
+                  if (_filtroModulo != 'todos' ||
+                      _filtroAccion != 'todos' ||
+                      _filtroUsuario != 'todos')
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _filtroModulo = 'todos';
+                          _filtroAccion = 'todos';
+                          _filtroUsuario = 'todos';
+                        });
+                        setModal(() {});
+                      },
+                      icon: const Icon(Icons.clear, size: 14),
+                      label: const Text('Limpiar todo'),
+                      style:
+                          TextButton.styleFrom(foregroundColor: t.error),
+                    ),
+                ]),
+                const SizedBox(height: 20),
+                Text('Módulo',
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: t.textSecondary)),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: _dropdown(t, 'Módulo', _filtroModulo, _modulos,
+                      _moduloLabel, (v) => aplicar('modulo', v!)),
+                ),
+                const SizedBox(height: 16),
+                Text('Acción',
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: t.textSecondary)),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: _dropdown(t, 'Acción', _filtroAccion, _acciones,
+                      _accionLabel, (v) => aplicar('accion', v!)),
+                ),
+                const SizedBox(height: 16),
+                Text('Usuario',
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: t.textSecondary)),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: _dropdown(
+                      t,
+                      'Usuario',
+                      _filtroUsuario,
+                      _usuariosLista,
+                      (v) => v == 'todos' ? 'Todos los usuarios' : v,
+                      (v) => aplicar('usuario', v!)),
+                ),
+                const SizedBox(height: 28),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: t.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: const Text('Aplicar',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600)),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

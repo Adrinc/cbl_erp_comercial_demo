@@ -323,10 +323,7 @@ class _VendedoresPageState extends State<VendedoresPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: AppTheme.label(t),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis),
+                  Text(label, style: AppTheme.label(t), softWrap: true),
                   const SizedBox(height: 4),
                   Text(value,
                       style: TextStyle(

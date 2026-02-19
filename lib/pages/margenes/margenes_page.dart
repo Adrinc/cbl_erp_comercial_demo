@@ -5,7 +5,9 @@ import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:nethive_neo/data/mock_data.dart';
 import 'package:nethive_neo/models/models.dart';
 import 'package:nethive_neo/theme/theme.dart';
-import 'package:nethive_neo/functions/money_format.dart';import 'package:nethive_neo/widgets/mobile_list_card.dart';
+import 'package:nethive_neo/functions/money_format.dart';
+import 'package:nethive_neo/widgets/mobile_list_card.dart';
+
 class MargenesPage extends StatefulWidget {
   const MargenesPage({super.key});
   @override
@@ -77,8 +79,10 @@ class _MargenesPageState extends State<MargenesPage> {
                   Expanded(
                       flex: 3,
                       child: _chartCard(
-                          t, 'Top Productos por Margen Bruto (\$)',
-                          _barTop15(t), 280)),
+                          t,
+                          'Top Productos por Margen Bruto (\$)',
+                          _barTop15(t),
+                          280)),
                   const SizedBox(width: 16),
                   Expanded(
                       flex: 2,
@@ -163,8 +167,16 @@ class _MargenesPageState extends State<MargenesPage> {
     return _margenCategoria.map((d) {
       final avg = (d['avg'] as double);
       final n = (d['n'] as int);
-      final color = avg >= 30 ? t.success : avg >= 15 ? t.warning : t.error;
-      final nivel = avg >= 30 ? 'Bueno' : avg >= 15 ? 'Aceptable' : 'Bajo';
+      final color = avg >= 30
+          ? t.success
+          : avg >= 15
+              ? t.warning
+              : t.error;
+      final nivel = avg >= 30
+          ? 'Bueno'
+          : avg >= 15
+              ? 'Aceptable'
+              : 'Bajo';
       return MobileInfoCard(
         t: t,
         title: d['cat'] as String,
@@ -193,8 +205,11 @@ class _MargenesPageState extends State<MargenesPage> {
   List<Widget> _mobileProductosCards(AppThemeData t) {
     return _productosOrdenados.map((p) {
       final margenPeso = p.precioLista - p.costo;
-      final color =
-          p.margenPct >= 30 ? t.success : p.margenPct >= 15 ? t.warning : t.error;
+      final color = p.margenPct >= 30
+          ? t.success
+          : p.margenPct >= 15
+              ? t.warning
+              : t.error;
       return MobileInfoCard(
         t: t,
         title: p.clave,

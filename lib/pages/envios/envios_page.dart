@@ -72,30 +72,33 @@ class _EnviosPageState extends State<EnviosPage> {
           // ── Filtros ─────────────────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _filtroRow(
-                    t,
-                    'Transportista',
-                    ['todos', 'propio', 'fedex', 'estafeta', 'dhl'],
-                    _filtroTransportista,
-                    (v) => setState(() => _filtroTransportista = v)),
-                const SizedBox(height: 8),
-                _filtroRow(
-                    t,
-                    'Estatus',
-                    [
-                      'todos',
-                      'preparando',
-                      'en_ruta',
-                      'entregado',
-                      'incidencia'
+            child: isMobile
+                ? _filtroBotonMobile(context, t)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _filtroRow(
+                          t,
+                          'Transportista',
+                          ['todos', 'propio', 'fedex', 'estafeta', 'dhl'],
+                          _filtroTransportista,
+                          (v) =>
+                              setState(() => _filtroTransportista = v)),
+                      const SizedBox(height: 8),
+                      _filtroRow(
+                          t,
+                          'Estatus',
+                          [
+                            'todos',
+                            'preparando',
+                            'en_ruta',
+                            'entregado',
+                            'incidencia'
+                          ],
+                          _filtroEstatus,
+                          (v) => setState(() => _filtroEstatus = v)),
                     ],
-                    _filtroEstatus,
-                    (v) => setState(() => _filtroEstatus = v)),
-              ],
-            ),
+                  ),
           ),
           const SizedBox(height: 10),
           // ── Grid ─────────────────────────────────────────────────────────────
@@ -196,6 +199,202 @@ class _EnviosPageState extends State<EnviosPage> {
           Text(label, style: TextStyle(color: t.textSecondary, fontSize: 12)),
         ]),
       );
+
+  // ─── Botón filtros mobile ─────────────────────────────────────────────────
+  Widget _filtroBotonMobile(BuildContext context, AppThemeData t) {
+    final activos = [_filtroTransportista, _filtroEstatus]
+        .where((f) => f != 'todos')
+        .length;
+    return Row(children: [
+      Expanded(
+        child: OutlinedButton.icon(
+          icon: Badge(
+            isLabelVisible: activos > 0,
+            label: Text('$activos',
+                style: const TextStyle(fontSize: 10, color: Colors.white)),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            child: Icon(Icons.tune_outlined,
+                size: 18, color: activos > 0 ? t.primary : t.textSecondary),
+          ),
+          label: Text(
+            activos > 0 ? 'Filtros activos ($activos)' : 'Filtros',
+            style: TextStyle(
+                color: activos > 0 ? t.primary : t.textSecondary,
+                fontWeight:
+                    activos > 0 ? FontWeight.w600 : FontWeight.w400),
+          ),
+          style: OutlinedButton.styleFrom(
+            side: BorderSide(
+                color: activos > 0 ? t.primary : t.border, width: 1.2),
+            backgroundColor:
+                activos > 0 ? t.primary.withValues(alpha: 0.06) : t.surface,
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: () => _abrirFiltrosSheet(context, t),
+        ),
+      ),
+      if (activos > 0) ...[
+        const SizedBox(width: 8),
+        IconButton(
+          onPressed: () => setState(() {
+            _filtroTransportista = 'todos';
+            _filtroEstatus = 'todos';
+          }),
+          icon: Icon(Icons.clear, color: t.error, size: 18),
+          tooltip: 'Limpiar filtros',
+          style: IconButton.styleFrom(
+            backgroundColor: t.errorSoft,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8)),
+          ),
+        ),
+      ],
+    ]);
+  }
+
+  void _abrirFiltrosSheet(BuildContext context, AppThemeData t) {
+    final transLabels = {
+      'todos': 'Todos',
+      'propio': 'Propio',
+      'fedex': 'FedEx',
+      'estafeta': 'Estafeta',
+      'dhl': 'DHL',
+    };
+    final estLabels = {
+      'todos': 'Todos',
+      'preparando': 'Preparando',
+      'en_ruta': 'En ruta',
+      'entregado': 'Entregado',
+      'incidencia': 'Incidencia',
+    };
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, setModal) {
+          Widget chipGroup(
+              Map<String, String> labels,
+              String seleccionado,
+              void Function(String) onSelect) {
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: labels.entries.map((e) {
+                final active = seleccionado == e.key;
+                return FilterChip(
+                  label: Text(e.value),
+                  selected: active,
+                  onSelected: (_) {
+                    setState(() => onSelect(e.key));
+                    setModal(() {});
+                  },
+                  selectedColor: t.primary.withValues(alpha: 0.14),
+                  backgroundColor: t.surface,
+                  side: BorderSide(
+                      color: active ? t.primary : t.border),
+                  labelStyle: TextStyle(
+                    color: active ? t.primary : t.textSecondary,
+                    fontSize: 12,
+                    fontWeight:
+                        active ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                );
+              }).toList(),
+            );
+          }
+
+          return Container(
+            decoration: BoxDecoration(
+              color: t.surface,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            padding: EdgeInsets.fromLTRB(
+                24,
+                16,
+                24,
+                24 + MediaQuery.of(ctx).viewInsets.bottom),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                        color: t.border,
+                        borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(children: [
+                  Text('Filtros', style: AppTheme.h2(t)),
+                  const Spacer(),
+                  if (_filtroTransportista != 'todos' ||
+                      _filtroEstatus != 'todos')
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _filtroTransportista = 'todos';
+                          _filtroEstatus = 'todos';
+                        });
+                        setModal(() {});
+                      },
+                      icon: const Icon(Icons.clear, size: 14),
+                      label: const Text('Limpiar todo'),
+                      style: TextButton.styleFrom(
+                          foregroundColor: t.error),
+                    ),
+                ]),
+                const SizedBox(height: 20),
+                Text('Transportista',
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: t.textSecondary)),
+                const SizedBox(height: 10),
+                chipGroup(transLabels, _filtroTransportista,
+                    (v) => _filtroTransportista = v),
+                const SizedBox(height: 20),
+                Text('Estatus',
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: t.textSecondary)),
+                const SizedBox(height: 10),
+                chipGroup(
+                    estLabels, _filtroEstatus, (v) => _filtroEstatus = v),
+                const SizedBox(height: 28),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: t.primary,
+                      padding:
+                          const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: const Text('Aplicar',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600)),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   // ── Filtro genérico ───────────────────────────────────────────────────────
   Widget _filtroRow(AppThemeData t, String titulo, List<String> opts,
